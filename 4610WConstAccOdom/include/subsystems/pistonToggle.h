@@ -1,0 +1,16 @@
+#include "vex.h"
+
+class pistonToggle
+{
+    public:
+        vex::digital_out* piston;
+        const vex::controller::button* Button;
+        vex::thread pistonControlLoop;
+        void startDriveControl();
+        pistonToggle(vex::digital_out* p, vex::controller::button* b) :
+        piston(p),
+        Button(b)
+        {};
+    private:
+        static void pistonControl(void* params);
+};

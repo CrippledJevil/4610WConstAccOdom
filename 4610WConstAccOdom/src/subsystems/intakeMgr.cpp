@@ -10,6 +10,7 @@ void intakeMgr::intakeSpinner(void* params){
         for(int i = 0; i < toSpin.pistons.size(); i++){
             toSpin.pistons[i].pneumatic->set(toSpin.pistons[i].pneumaticValue);
         }
+        vex::task::sleep(5);
     }
 }
 
@@ -21,6 +22,7 @@ void intakeMgr::driverIntakeMgr(void* params){
                 Manager->intakeSet = static_cast<intakeValues>(i);
             }
         }
+        vex::task::sleep(5);
     }
 }
 
