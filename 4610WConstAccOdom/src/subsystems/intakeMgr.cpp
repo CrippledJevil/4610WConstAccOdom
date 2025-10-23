@@ -17,11 +17,13 @@ void intakeMgr::intakeSpinner(void* params){
 void intakeMgr::driverIntakeMgr(void* params){
     intakeMgr* Manager = static_cast<intakeMgr*>(params);
     while(true){
-        for(int i = 0; i < Manager->intakeSettings.size(); i++){
+        for(int i = 0; i < Manager->intakeSettings.size()-1; i++){
             if(Manager->intakeSettings[i].Button->pressing()){
                 Manager->intakeSet = static_cast<intakeValues>(i);
+                continue;
             }
         }
+        Manager->intakeSet = intakeValues::stop;
         vex::task::sleep(5);
     }
 }

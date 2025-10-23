@@ -13,13 +13,13 @@ class drive{
         vex::thread driveLoop;
         void startDrive();
         drive(vex::motor_group* l, vex::motor_group* r, vex::controller* c, float ds, float ts, float dd, float td) :
-        leftDrive(l),
-        rightDrive(r),
-        Controller(c),
-        driveSpeed(ds),
-        turnSpeed(ts),
-        driveDeadzone(dd),
-        turnDeadzone(td)
+            leftDrive(l),
+            rightDrive(r),
+            Controller(c),
+            driveSpeed(ds),
+            turnSpeed(ts),
+            driveDeadzone(dd),
+            turnDeadzone(td)
         {};
     private:
         static void driveLoopCode(void* params);

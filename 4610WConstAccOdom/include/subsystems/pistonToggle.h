@@ -8,9 +8,9 @@ class pistonToggle
         vex::thread pistonControlLoop;
         void startDriveControl();
         pistonToggle(vex::digital_out* p, vex::controller::button* b) :
-        piston(p),
-        Button(b)
-        {};
+            piston(p),
+            Button(b)
+            {};
     private:
         static void pistonControl(void* params);
 };

@@ -1,4 +1,6 @@
+#pragma once
 #include "vex.h"
+#include "config.h"
 #include <vector>
 
 struct motorVal{
@@ -22,8 +24,6 @@ struct intakeSetting{
     {};
 };
 
-enum intakeValues;
-
 class intakeMgr{
     public:
         std::vector<intakeSetting> intakeSettings;
@@ -33,8 +33,9 @@ class intakeMgr{
         static void driverIntakeMgr(void* params);
         void startDriver();
         intakeMgr(std::vector<intakeSetting> i) :
-        intakeSettings(i)
-        {
-            intakeSpin = new vex::thread(intakeSpinner, this);
-        };
+            intakeSettings(i),
+            intakeSet(intakeValues::stop)
+            {
+                intakeSpin = new vex::thread(intakeSpinner, this);
+            };
 };
