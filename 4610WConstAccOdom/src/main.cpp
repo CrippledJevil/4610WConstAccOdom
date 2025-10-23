@@ -1,81 +1,46 @@
-/*----------------------------------------------------------------------------*/
-/*                                                                            */
-/*    Module:       main.cpp                                                  */
-/*    Author:       drewm                                                     */
-/*    Created:      10/16/2025, 9:47:55 AM                                    */
-/*    Description:  V5 project                                                */
-/*                                                                            */
-/*----------------------------------------------------------------------------*/
-
 #include "vex.h"
 
 using namespace vex;
 
-// A global instance of competition
 competition Competition;
 
-// define your global instances of motors and other devices here
-
-/*---------------------------------------------------------------------------*/
-/*                          Pre-Autonomous Functions                         */
-/*                                                                           */
-/*  You may want to perform some actions before the competition starts.      */
-/*  Do them in the following function.  You must return from this function   */
-/*  or the autonomous and usercontrol tasks will not be started.  This       */
-/*  function is only called once after the V5 has been powered on and        */
-/*  not every time that the robot is disabled.                               */
-/*---------------------------------------------------------------------------*/
-
 void pre_auton(void) {
-
-  // All activities that occur before the competition starts
-  // Example: clearing encoders, setting servo positions, ...
+  
 }
-
-/*---------------------------------------------------------------------------*/
-/*                                                                           */
-/*                              Autonomous Task                              */
-/*                                                                           */
-/*  This task is used to control your robot during the autonomous phase of   */
-/*  a VEX Competition.                                                       */
-/*                                                                           */
-/*  You must modify the code to add your own robot specific commands here.   */
-/*---------------------------------------------------------------------------*/
 
 void autonomous(void) {
-  // ..........................................................................
-  // Insert autonomous user code here.
-  // ..........................................................................
+  
 }
 
-/*---------------------------------------------------------------------------*/
-/*                                                                           */
-/*                              User Control Task                            */
-/*                                                                           */
-/*  This task is used to control your robot during the user control phase of */
-/*  a VEX Competition.                                                       */
-/*                                                                           */
-/*  You must modify the code to add your own robot specific commands here.   */
-/*---------------------------------------------------------------------------*/
-
 void usercontrol(void) {
+  motor L1 = motor(PORT1, ratio6_1, false);
+  motor L2 = motor(PORT7, ratio6_1, false);
+  motor L3 = motor(PORT3, ratio6_1, false);
+  motor R1 = motor(PORT4, ratio6_1, false);
+  motor R2 = motor(PORT5, ratio6_1, false);
+  motor R3 = motor(PORT6, ratio6_1, false);
+  motor intake = motor(PORT11, ratio6_1, true);
+  motor intakemini = motor(PORT2, ratio18_1, false);
+  motor intaketop = motor(PORT10, ratio18_1, true);
+  controller Controller = controller();
   while (1) {
+    L1.spin(fwd, (Controller.Axis3.position()+Controller.Axis1.position())*0.12, volt);
+    L2.spin(fwd, (Controller.Axis3.position()+Controller.Axis1.position())*0.12, volt);
+    L3.spin(fwd, (Controller.Axis3.position()+Controller.Axis1.position())*0.12, volt);
+    R1.spin(fwd, (Controller.Axis3.position()-Controller.Axis1.position())*0.12, volt);
+    R2.spin(fwd, (Controller.Axis3.position()-Controller.Axis1.position())*0.12, volt);
+    R3.spin(fwd, (Controller.Axis3.position()-Controller.Axis1.position())*0.12, volt);
+    intake.spin(reverse, ((Controller.ButtonR1.pressing()*12)-Controller.ButtonL1.pressing()*12), volt);
+    intakemini.spin(reverse, ((Controller.ButtonR1.pressing()*12)-Controller.ButtonL1.pressing()*12), volt);
+    intaketop.spin(reverse, ((Controller.ButtonR1.pressing()*12)-Controller.ButtonL2.pressing()*12), volt);
     wait(20, msec);
   }
 }
 
-//
-// Main will set up the competition functions and callbacks.
-//
 int main() {
-  // Set up callbacks for autonomous and driver control periods.
   Competition.autonomous(autonomous);
   Competition.drivercontrol(usercontrol);
-
-  // Run the pre-autonomous function.
   pre_auton();
-
-  // Prevent main from exiting with an infinite loop.
   while (true) {
     wait(100, msec);
   }

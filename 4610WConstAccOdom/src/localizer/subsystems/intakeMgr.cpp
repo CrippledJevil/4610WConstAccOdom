@@ -1,0 +1,29 @@
+#include "subsystems/intakeMgr.h"
+
+void intakeMgr::intakeSpinner(void* params){
+    intakeMgr* Manager = static_cast<intakeMgr*>(params);
+    while(true){
+        intakeSetting toSpin = Manager->intakeSettings[Manager->intakeSet];
+        for(int i = 0; i < toSpin.speeds.size(); i++){
+            toSpin.speeds[i].motor->spin(vex::fwd, toSpin.speeds[i].motorSpeed*0.12, vex::volt);
+        }
+        for(int i = 0; i < toSpin.pistons.size(); i++){
+            toSpin.pistons[i].pneumatic->set(toSpin.pistons[i].pneumaticValue);
+        }
+    }
+}
+
+void intakeMgr::driverIntakeMgr(void* params){
+    intakeMgr* Manager = static_cast<intakeMgr*>(params);
+    while(true){
+        for(int i = 0; i < Manager->intakeSettings.size(); i++){
+            if(Manager->intakeSettings[i].Button->pressing()){
+                Manager->intakeSet = static_cast<intakeValues>(i);
+            }
+        }
+    }
+}
+
+void intakeMgr::startDriver(){
+    intakeSpin = new vex::thread(driverIntakeMgr, this);
+}
