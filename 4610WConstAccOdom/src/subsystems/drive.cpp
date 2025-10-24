@@ -15,6 +15,6 @@ void drive::driveLoopCode(void* params){
     }
 }
 
-void drive::startDrive(){
+void drive::startDriveControl(){
     driveLoop = vex::thread(driveLoopCode, this);
 }

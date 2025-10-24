@@ -11,7 +11,7 @@ class drive{
         float driveDeadzone;
         float turnDeadzone;
         vex::thread driveLoop;
-        void startDrive();
+        void startDriveControl();
         drive(vex::motor_group* l, vex::motor_group* r, vex::controller* c, float ds, float ts, float dd, float td) :
             leftDrive(l),
             rightDrive(r),

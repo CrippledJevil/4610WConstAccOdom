@@ -28,6 +28,6 @@ void intakeMgr::driverIntakeMgr(void* params){
     }
 }
 
-void intakeMgr::startDriver(){
+void intakeMgr::startDriveControl(){
     intakeSpin = new vex::thread(driverIntakeMgr, this);
 }

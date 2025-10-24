@@ -1,16 +1,32 @@
 #pragma once
 #include "vex.h"
-#include "config.h"
 #include <vector>
+
+enum intakeValues {
+    intake = 0,
+    outtake = 1,
+    topScoring = 2,
+    midScoring = 3,
+    colorSort = 4,
+    stop = 5
+};
 
 struct motorVal{
     float motorSpeed;
     vex::motor* motor;
+    motorVal(float s, vex::motor& m) :
+        motorSpeed(s),
+        motor(&m)
+        {};
 };
 
 struct pneumaticVal{
     bool pneumaticValue;
     vex::digital_out* pneumatic;
+    pneumaticVal(bool v, vex::digital_out& p) :
+        pneumaticValue(v),
+        pneumatic(&p)
+        {};
 };
 
 struct intakeSetting{
@@ -21,7 +37,7 @@ struct intakeSetting{
         speeds(s),
         pistons(p),
         Button(b)
-    {};
+        {};
 };
 
 class intakeMgr{
@@ -31,7 +47,7 @@ class intakeMgr{
         intakeValues intakeSet;
         static void intakeSpinner(void* params);
         static void driverIntakeMgr(void* params);
-        void startDriver();
+        void startDriveControl();
         intakeMgr(std::vector<intakeSetting> i) :
             intakeSettings(i),
             intakeSet(intakeValues::stop)
