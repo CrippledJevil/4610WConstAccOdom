@@ -1,7 +1,7 @@
 #pragma once
 #include "vex.h"
 #include <vector>
-#include "../utils.h"
+#include "utils.h"
 
 enum intakeValues {
     intake = 0,

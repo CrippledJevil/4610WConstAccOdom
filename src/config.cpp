@@ -1,4 +1,4 @@
-#include "config.h"
+#include "../include/config.h"
 
 /*---------------------------------*/
 /*                                 */
@@ -137,3 +137,4 @@ odomPod horizontalPod = odomPod(&horizontal, 2, 2);
 /*         Odometry Object         */
 /*---------------------------------*/ 
 
+odom Odometry = odom(&verticalPod, &horizontalPod, &imu);

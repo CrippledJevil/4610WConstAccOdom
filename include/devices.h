@@ -24,3 +24,5 @@ extern vex::digital_out tongue;
 
 extern vex::rotation vertical;
 extern vex::rotation horizontal;
+
+extern vex::inertial imu;

@@ -30,3 +30,6 @@ vex::digital_out tongue = vex::digital_out(Brain.ThreeWirePort.D);
 //Pods
 vex::rotation vertical = vex::rotation(vex::PORT10);
 vex::rotation horizontal = vex::rotation(vex::PORT11);
+
+//Inertial
+vex::inertial imu = vex::inertial(vex::PORT20);
