@@ -5,7 +5,7 @@ void intakeMgr::intakeSpinner(void* params){
     while(true){
         intakeSetting toSpin = Manager->intakeSettings[Manager->intakeSet];
         for(int i = 0; i < toSpin.speeds.size(); i++){
-            toSpin.speeds[i].motor->spin(vex::fwd, toSpin.speeds[i].motorSpeed*0.12, vex::volt);
+            toSpin.speeds[i].motor->spin(vex::fwd, utils::toVolt(toSpin.speeds[i].motorSpeed), vex::volt);
         }
         for(int i = 0; i < toSpin.pistons.size(); i++){
             toSpin.pistons[i].pneumatic->set(toSpin.pistons[i].pneumaticValue);

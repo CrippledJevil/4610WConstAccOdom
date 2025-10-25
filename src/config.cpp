@@ -130,8 +130,8 @@ pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonDown);
 /*            Odom Pods            */
 /*---------------------------------*/ 
 
-odomPod verticalPod = odomPod(&vertical, 2);
-odomPod horizontalPod = odomPod(&horizontal, 2);
+odomPod verticalPod = odomPod(&vertical, 2, 2);
+odomPod horizontalPod = odomPod(&horizontal, 2, 2);
 
 /*---------------------------------*/
 /*         Odometry Object         */

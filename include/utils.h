@@ -1,4 +1,7 @@
+#pragma once
 #include "vex.h"
+
+struct Pose2d;
 
 struct Point2d{
     float x;
@@ -11,6 +14,13 @@ struct Point2d{
         x(0),
         y(0)
         {};
+    Point2d(const Pose2d& pose);
+    Point2d operator+(const Point2d& other) const {
+        return Point2d(x + other.x, y + other.y);
+    }
+    Point2d operator-(const Point2d& other) const {
+        return Point2d(x - other.x, y - other.y);
+    }
 };
 
 struct Pose2d{
@@ -27,4 +37,42 @@ struct Pose2d{
         y(0),
         theta(0)
         {};
+    Pose2d(const Point2d& point);
+    Pose2d(const Point2d& point, float thetapos);
+    Pose2d operator+(const Pose2d& other){
+        return Pose2d(x + other.x, y + other.y, theta + other.theta);
+    }
+    Pose2d operator-(const Pose2d& other){
+        return Pose2d(x - other.x, y - other.y, theta - other.theta);
+    }
+};
+
+inline Point2d::Point2d(const Pose2d& pose) :
+    x(pose.x),
+    y(pose.y)
+    {}
+
+inline Pose2d::Pose2d(const Point2d& point) :
+    x(point.x),
+    y(point.y),
+    theta(0)
+    {}
+
+inline Pose2d::Pose2d(const Point2d& point, float thetapos) :
+    x(point.x),
+    y(point.y),
+    theta(thetapos)
+    {}
+
+class utils {
+    public:
+        static float degToRad(float deg);
+        static float radToDeg(float rad);
+        static float wrapAngle180(float angle);
+        static float wrapAngle360(float angle);
+        static float distanceBetweenPoints(Point2d p1, Point2d p2);
+        static float clamp(float val, float min, float max);
+        static float angleBetweenPoints(Point2d p1, Point2d p2);
+        static float toVolt(float percent);
+        static float toPercent(float volt);
 };
