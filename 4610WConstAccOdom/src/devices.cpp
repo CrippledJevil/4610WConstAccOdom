@@ -26,3 +26,7 @@ vex::digital_out hood = vex::digital_out(Brain.ThreeWirePort.A);
 vex::digital_out lift = vex::digital_out(Brain.ThreeWirePort.B);
 vex::digital_out wing = vex::digital_out(Brain.ThreeWirePort.C);
 vex::digital_out tongue = vex::digital_out(Brain.ThreeWirePort.D);
+
+//Pods
+vex::rotation vertical = vex::rotation(vex::PORT10);
+vex::rotation horizontal = vex::rotation(vex::PORT11);

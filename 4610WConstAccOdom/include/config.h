@@ -2,6 +2,7 @@
 #include "subsystems/drive.h"
 #include "subsystems/pistonToggle.h"
 #include "subsystems/intakeMgr.h"
+#include "localizer/odom.h"
 #include "vex.h"
 #include "devices.h"
 

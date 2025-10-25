@@ -24,9 +24,9 @@ drive Drive = drive(&leftDrive, &rightDrive, &Controller, 1.0f, 1.0f, 5.0f, 5.0f
 
 intakeSetting Intake(
     {
-        {motorVal(0.12f, bottomStage600)},
-        {motorVal(0.12f, bottomStage)},
-        {motorVal(0.12f, topStage)}
+        {motorVal(100.0f, bottomStage600)},
+        {motorVal(100.0f, bottomStage)},
+        {motorVal(100.0f, topStage)}
     },
     {
         {pneumaticVal(false, hood)}
@@ -36,9 +36,9 @@ intakeSetting Intake(
 
 intakeSetting Outtake(
     {
-        {motorVal(-0.12f, bottomStage600)},
-        {motorVal(-0.12f, bottomStage)},
-        {motorVal(-0.12f, topStage)}
+        {motorVal(-100.0f, bottomStage600)},
+        {motorVal(-100.0f, bottomStage)},
+        {motorVal(-100.0f, topStage)}
     },
     {
         {pneumaticVal(false, hood)}
@@ -48,9 +48,9 @@ intakeSetting Outtake(
 
 intakeSetting Topscoring(
     {
-        {motorVal(0.12f, bottomStage600)},
-        {motorVal(0.12f, bottomStage)},
-        {motorVal(0.12f, topStage)}
+        {motorVal(100.0f, bottomStage600)},
+        {motorVal(100.0f, bottomStage)},
+        {motorVal(100.0f, topStage)}
     },
     {
         {pneumaticVal(true, hood)},
@@ -61,9 +61,9 @@ intakeSetting Topscoring(
 
 intakeSetting Midscoring(
     {
-        {motorVal(0.12f, bottomStage600)},
-        {motorVal(0.12f, bottomStage)},
-        {motorVal(0.12f, topStage)}
+        {motorVal(100.0f, bottomStage600)},
+        {motorVal(100.0f, bottomStage)},
+        {motorVal(100.0f, topStage)}
     },
     {
         {pneumaticVal(true, hood)},
@@ -74,9 +74,9 @@ intakeSetting Midscoring(
 
 intakeSetting Colorsort(
     {
-        {motorVal(0.8f, bottomStage600)},
-        {motorVal(0.8f, bottomStage)},
-        {motorVal(0.12f, topStage)}
+        {motorVal(75.0f, bottomStage600)},
+        {motorVal(75.0f, bottomStage)},
+        {motorVal(100.0f, topStage)}
     },
     {
         {pneumaticVal(false, hood)}
@@ -106,7 +106,8 @@ intakeMgr IntakeManager = intakeMgr(
         Outtake,
         Topscoring,
         Midscoring,
-        Colorsort
+        Colorsort,
+        Stop
     }
 );
 
@@ -118,3 +119,21 @@ intakeMgr IntakeManager = intakeMgr(
 
 pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonY);
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonDown);
+
+/*---------------------------------*/
+/*                                 */
+/*            Odometry             */
+/*                                 */
+/*---------------------------------*/ 
+
+/*---------------------------------*/
+/*            Odom Pods            */
+/*---------------------------------*/ 
+
+odomPod verticalPod = odomPod(&vertical, 2);
+odomPod horizontalPod = odomPod(&horizontal, 2);
+
+/*---------------------------------*/
+/*         Odometry Object         */
+/*---------------------------------*/ 
+
