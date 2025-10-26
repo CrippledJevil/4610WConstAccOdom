@@ -32,4 +32,18 @@ vex::rotation vertical = vex::rotation(vex::PORT10);
 vex::rotation horizontal = vex::rotation(vex::PORT11);
 
 //Inertial
-vex::inertial imu = vex::inertial(vex::PORT20);
+vex::inertial imu = vex::inertial(vex::PORT12);
+
+//Localizer Lidar Sensors
+vex::distance frontLidar = vex::distance(vex::PORT13);
+vex::distance backLidar = vex::distance(vex::PORT14);
+vex::distance leftLidar = vex::distance(vex::PORT15);
+vex::distance rightLidar = vex::distance(vex::PORT16);
+
+//Intake Lidars
+vex::distance bottomIntakeLidar = vex::distance(vex::PORT17);
+vex::distance topIntakeLidar = vex::distance(vex::PORT18);
+
+//Intake Color sensors
+vex::color colorSortIntake = vex::color(vex::PORT19);
+vex::color colorSortTongue = vex::color(vex::PORT20);

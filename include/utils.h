@@ -45,6 +45,9 @@ struct Pose2d{
     Pose2d operator-(const Pose2d& other){
         return Pose2d(x - other.x, y - other.y, theta - other.theta);
     }
+    bool operator!=(const Pose2d& other){
+        return (x != other.x) || (y != other.y) || (theta != other.theta);
+    }
 };
 
 inline Point2d::Point2d(const Pose2d& pose) :
@@ -75,4 +78,5 @@ class utils {
         static float angleBetweenPoints(Point2d p1, Point2d p2);
         static float toVolt(float percent);
         static float toPercent(float volt);
+        static float angleDiff(float angle1, float angle2);
 };

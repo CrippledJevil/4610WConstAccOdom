@@ -1,6 +1,25 @@
 #include "vex.h"
 #include "utils.h"
 
+class adaptiveQuadrature{
+    private:
+        float* vel;
+        float* heading;
+        int velLen;
+        int headingLen;
+        float fcos(float t);
+        float fsin(float t);
+    public:
+        adaptiveQuadrature(float* a, float* b, int aLength, int bLength) :
+            vel(a),
+            heading(b),
+            velLen(aLength),
+            headingLen(bLength)
+            {};
+        float evaluateCos(float eps, float t1,  float t2, int level);
+        float evaluateSin(float eps, float t1,  float t2, int level);
+};
+
 class odomPod{
     public:
         vex::rotation* pod;

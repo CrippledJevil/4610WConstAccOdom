@@ -41,3 +41,8 @@ float utils::toVolt(float percent){
 float utils::toPercent(float volt){
     return volt * 25.0f / 3.0f;
 }
+
+float utils::angleDiff(float angle1, float angle2) {
+    float diff = angle1 - angle2;
+    return wrapAngle180(diff);  // Returns the smallest angle difference
+}

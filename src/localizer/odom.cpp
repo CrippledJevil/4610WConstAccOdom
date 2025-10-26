@@ -6,6 +6,56 @@ float odomPod::getDelta(){
     return currentPos-prevPos;
 }
 
+float adaptiveQuadrature::fcos(float t) {
+    if (t == 0) {
+        return vel[0]*cos(heading[0]);
+    }
+    double v = 0;
+    for (int i = 0; i < velLen; i ++)
+        v += vel[i] * pow(t,i);
+    double h = 0;
+    for (int i = 0; i < headingLen; i ++)
+        h += heading[i] * pow(t,i);
+    return v*cos(h);
+}
+
+float adaptiveQuadrature::fsin(float t) {
+    if (t == 0) {
+        return vel[0]*sin(heading[0]);
+    }
+    double v = 0;
+    for (int i = 0; i < velLen; i ++)
+        v += vel[i] * pow(t,i);
+    double h = 0;
+    for (int i = 0; i < headingLen; i ++)
+        h += heading[i] * pow(t,i);
+    return v*sin(h);
+}
+
+float adaptiveQuadrature::evaluateCos(float eps, float t1, float t2, int level) {
+    float s1 = (t2-t1)*(fcos(t1)+4.0*fcos((t1+t2)/2.0)+fcos(t2))/6.0;
+    float s2 = (t2-t1)*(fcos(t1)+4.0*fcos(0.75*t1+0.25*t2)+2.0*fcos(0.5*t1+0.5*t2)+4.0*fcos(0.25*t1+0.75*t2)+fcos(t2))/12.0;
+    if (fabs(s2-s1) <= eps) {
+        return s2;
+    }
+    if (level > 10) {
+        return s2;
+    }
+    return evaluateCos(eps/2.0,t1,(t1+t2)/2.0,level+1) + evaluateCos(eps/2.0,(t1+t2)/2.0,t2,level+1);
+}
+
+float adaptiveQuadrature::evaluateSin(float eps, float t1, float t2, int level) {
+    float s1 = (t2-t1)*(fsin(t1)+4.0*fsin((t1+t2)/2.0)+fsin(t2))/6.0;
+    float s2 = (t2-t1)*(fsin(t1)+4.0*fsin(0.75*t1+0.25*t2)+2.0*fsin(0.5*t1+0.5*t2)+4.0*fsin(0.25*t1+0.75*t2)+fsin(t2))/12.0;
+    if (fabs(s2-s1) <= eps) {
+        return s2;
+    }
+    if (level > 10) {
+        return s2;
+    }
+    return evaluateSin(eps/2.0,t1,(t1+t2)/2.0,level+1) + evaluateSin(eps/2.0,(t1+t2)/2.0,t2,level+1);
+}
+
 void odom::setPos(Pose2d Pos){
     currentPosMutex.lock();
     currentPos = Pos;
@@ -24,28 +74,56 @@ void odom::startTracking(){
 void odom::update(void* params){
     odom* This = static_cast<odom*>(params);
     while(true){
+        //Store currPose at the beginning of the loop to check for pose updates mid loop later
+        Pose2d currPose = This->currentPos;
+        //Get current time and find the time since the last loop
         float currentTime = vex::timer::systemHighResolution();
         float loopTime = (currentTime - This->prevTime)/1e6;
-        This->prevTime = currentTime;
+        //Get the change in position of each sensor
         float deltaV = utils::degToRad(This->verticalPod->getDelta()) * This->verticalPod->wheelDiameter / 2;
         float deltaH = utils::degToRad(This->horizontalPod->getDelta()) * This->horizontalPod->wheelDiameter / 2;
         float deltaHeading = This->inertial->heading() - This->currentPos.theta;
+        //Calculate the X and Y movement relative to the robot
         float relDeltaX = deltaV - (deltaHeading * This->verticalPod->offset);
         float relDeltaY = deltaH - (deltaHeading * This->horizontalPod->offset);
+        //Create a Pose2d representing the relative change in position
         Pose2d relDelta = Pose2d(relDeltaX, relDeltaY, deltaHeading);
-
+        //Generates velocity and acceleration values for x, y, and heading
         float arx = (relDeltaX*This->lastLoop - This->lastRelativeDelta.x*loopTime)/(loopTime*This->lastLoop*This->lastLoop + loopTime*loopTime*This->lastLoop);
         double vrx = relDeltaX/loopTime - arx*loopTime;
+
         double ary = (relDeltaY*This->lastLoop - This->lastRelativeDelta.y*loopTime)/(loopTime*This->lastLoop*This->lastLoop + loopTime*loopTime*This->lastLoop);
         double vry = relDeltaY/loopTime - ary*loopTime;
+
         double arh = (deltaHeading*This->lastLoop - This->lastRelativeDelta.theta*loopTime)/(loopTime*This->lastLoop*This->lastLoop + loopTime*loopTime*This->lastLoop);
         double vrh = deltaHeading/loopTime - arh*loopTime;
+        //Sets up the adaptive quadrature to integrate the position changes
+        float velCoeffs[] = {vrx, 2*arx};
+        float velCoeffsY[] = {vry, 2*ary};
+        float headingCoeffs[] = {This->currentPos.theta, vrh, arh};
         
-        This->lastRelativeDelta = relDelta;
+        adaptiveQuadrature xQuadrature(velCoeffs, headingCoeffs, 2, 3);
+        adaptiveQuadrature yQuadrature(velCoeffsY, headingCoeffs, 2, 3);
+        //Attempt to lock the mutex, and check if the pose has been updated mid loop
+        This->currentPosMutex.lock();
+
+        if(currPose != This->currentPos){
+            // Pose was updated mid-loop, skip this iteration
+            This->currentPosMutex.unlock();
+            continue;
+        }
+        //Update the global position based on the integrated values
+        This->currentPos.x += xQuadrature.evaluateCos(1e-8, 0, loopTime, 0) - yQuadrature.evaluateSin(1e-8, 0, loopTime, 0);
+        This->currentPos.y += yQuadrature.evaluateCos(1e-8, 0, loopTime, 0) + xQuadrature.evaluateSin(1e-8, 0, loopTime, 0);
+        This->currentPos.theta += deltaHeading;
+        //Unlock the Mutex
+        This->currentPosMutex.unlock();
+        //Update time and previous deltas
+        This->prevTime = currentTime;
         This->lastLoop = loopTime;
-        //Adaptive quadrature
-        //currPose.x += xQuadrature.evaluateCos(FIDELITY, 0, loopTime, 0) - yQuadrature.evaluateSin(FIDELITY, 0, loopTime, 0);
-        //currPose.y += yQuadrature.evaluateCos(FIDELITY, 0, loopTime, 0) + xQuadrature.evaluateSin(FIDELITY, 0, loopTime, 0);
-        //currPose.heading += deltaHeading;
+
+        This->lastRelativeDelta = relDelta;
+        // Sleep for a short duration to prevent excessive CPU usage
+        vex::this_thread::sleep_for(5);
     }
 }
