@@ -32,7 +32,7 @@ vex::rotation vertical = vex::rotation(vex::PORT10);
 vex::rotation horizontal = vex::rotation(vex::PORT11);
 
 //Inertial
-vex::inertial imu = vex::inertial(vex::PORT12);
+vex::inertial imu = vex::inertial(vex::PORT12, vex::left);
 
 //Localizer Lidar Sensors
 vex::distance frontLidar = vex::distance(vex::PORT13);
