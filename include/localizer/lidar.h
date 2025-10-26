@@ -1,5 +1,6 @@
 #include "vex.h"
 #include "utils.h"
+#include <cmath>
 
 struct lidar{
     vex::distance* sensor;
