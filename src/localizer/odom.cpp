@@ -90,13 +90,13 @@ void odom::update(void* params){
         Pose2d relDelta = Pose2d(relDeltaX, relDeltaY, deltaHeading);
         //Generates velocity and acceleration values for x, y, and heading
         float arx = (relDeltaX*This->lastLoop - This->lastRelativeDelta.x*loopTime)/(loopTime*This->lastLoop*This->lastLoop + loopTime*loopTime*This->lastLoop);
-        double vrx = relDeltaX/loopTime - arx*loopTime;
+        float vrx = relDeltaX/loopTime - arx*loopTime;
 
-        double ary = (relDeltaY*This->lastLoop - This->lastRelativeDelta.y*loopTime)/(loopTime*This->lastLoop*This->lastLoop + loopTime*loopTime*This->lastLoop);
-        double vry = relDeltaY/loopTime - ary*loopTime;
+        float ary = (relDeltaY*This->lastLoop - This->lastRelativeDelta.y*loopTime)/(loopTime*This->lastLoop*This->lastLoop + loopTime*loopTime*This->lastLoop);
+        float vry = relDeltaY/loopTime - ary*loopTime;
 
-        double arh = (deltaHeading*This->lastLoop - This->lastRelativeDelta.theta*loopTime)/(loopTime*This->lastLoop*This->lastLoop + loopTime*loopTime*This->lastLoop);
-        double vrh = deltaHeading/loopTime - arh*loopTime;
+        float arh = (deltaHeading*This->lastLoop - This->lastRelativeDelta.theta*loopTime)/(loopTime*This->lastLoop*This->lastLoop + loopTime*loopTime*This->lastLoop);
+        float vrh = deltaHeading/loopTime - arh*loopTime;
         //Sets up the adaptive quadrature to integrate the position changes
         float velCoeffs[] = {vrx, 2*arx};
         float velCoeffsY[] = {vry, 2*ary};

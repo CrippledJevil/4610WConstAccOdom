@@ -28,6 +28,7 @@
 
 #include "localizer/lidar.h"
 #include <cmath>
+#include <cstdio>
 
 // helper: check if segment (sx,sy)->(mx,my) intersects circle at (cx,cy) with radius r
 static bool segmentIntersectsCircle(float sx, float sy, float mx, float my, float cx, float cy, float r){
@@ -69,144 +70,6 @@ bool lidarLocalizer::isRayBlockedByObstacles(float sx, float sy, float mx, float
         }
     }
     return false;
-}
-
-// Forward declaration for axis processing helper used below in getLidarDeltas
-static bool attemptSensorCorrection(lidarLocalizer* self, const lidar &sensor, float rel_global_x, float rel_global_y,
-    float sx, float sy, float dist, bool isX, bool wallIsMax, float wallCoord, const Pose2d &odomPose,
-    float DIST_THRESH_IN, float ABS_ERR_IN, float PERP_WALL_TOL_IN, float &outNewAxis);
-
-
-Pose2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
-    //1: find closest walls (field assumed 0..144)
-    bool xWall = odomPose.x > 72.0f;
-    bool yWall = odomPose.y > 72.0f;
-
-    // NOTE: xWall/yWall are booleans saying whether the robot is closer to the
-    // max side (144) of the field along that axis. We pick the wall we expect
-    // the lidar to be measuring against.
-
-    //2: figure out which lidars to use.
-    // We compute a discrete robot rotation sector (0..3) based on IMU heading.
-    // The sector is used to index the lidars array which is ordered as
-    // {front, right, back, left} so we can map world X and Y directions to
-    // whichever physical sensors currently face those directions.
-    double headingDeg = 0.0;
-    if(imu) headingDeg = imu->heading();
-    int botRotation = (int)floor((headingDeg + 45.0) / 90.0);
-    botRotation = ((botRotation % 4) + 4) % 4; // make sure in [0,3]
-
-    lidar lidars[4] = {*(frontLidar), *(rightLidar), *(backLidar), *(leftLidar)};
-    int xIndex = xWall ? (0 - botRotation + 4) % 4 : (2 - botRotation + 4) % 4;
-    int yIndex = yWall ? (1 - botRotation + 4) % 4 : (3 - botRotation + 4) % 4;
-    lidar xlidar = lidars[xIndex];
-    lidar ylidar = lidars[yIndex];
-
-    //3: read sensor distances (inches) with basic validity checks
-    // We only require positive readings here; later logic uses the object's
-    // configured accuracy model (distThreshIn, absErrIn) to decide whether
-    // to accept or ignore a correction.
-    // Pull tunable params from the instance members so they can be configured
-    // via the constructor.
-    float DIST_THRESH_IN = this->distThreshIn;
-    float ABS_ERR_IN = this->absErrIn;
-
-    bool xValid = xlidar.sensor != nullptr;
-    bool yValid = ylidar.sensor != nullptr;
-    float xDist = 0.0f, yDist = 0.0f;
-    if(xValid){
-        xDist = xlidar.sensor->objectDistance(vex::distanceUnits::in);
-        if(!(xDist > 0.0f)) xValid = false;
-    }
-    if(yValid){
-        yDist = ylidar.sensor->objectDistance(vex::distanceUnits::in);
-        if(!(yDist > 0.0f)) yValid = false;
-    }
-
-    //4: rotate each sensor's mounting offset into the global frame so we can
-    //   form a global sensor position (sx,sy) and reason about the beam geometry.
-    float thRad = utils::degToRad(odomPose.theta);
-    float cosT = cos(thRad);
-    float sinT = sin(thRad);
-
-    float xl_rel_global_x = xlidar.relSensorPos.x * cosT - xlidar.relSensorPos.y * sinT;
-    float xl_rel_global_y = xlidar.relSensorPos.x * sinT + xlidar.relSensorPos.y * cosT;
-
-    float yl_rel_global_x = ylidar.relSensorPos.x * cosT - ylidar.relSensorPos.y * sinT;
-    float yl_rel_global_y = ylidar.relSensorPos.x * sinT + ylidar.relSensorPos.y * cosT;
-
-    // compute sensor global positions (sx, sy)
-    float xl_sensor_global_x = odomPose.x + xl_rel_global_x;
-    float xl_sensor_global_y = odomPose.y + xl_rel_global_y;
-    float yl_sensor_global_x = odomPose.x + yl_rel_global_x;
-    float yl_sensor_global_y = odomPose.y + yl_rel_global_y;
-
-    //5: compute corrected robot X/Y using wall coordinate and sensor absolute orientation
-    // For each axis we:
-    //  - try the primary sensor mapped to that axis
-    //  - if it appears blocked or invalid, try the opposite-facing sensor (fallback)
-    //  - if an accepted sensor is found, compute the sensor-derived robot distance
-    //    and compare against odom; if odom is already within the sensor's accuracy
-    //    we skip correction, otherwise compute corrected coordinate.
-    float newX = odomPose.x; // fallback to odom if invalid
-    float newY = odomPose.y;
-
-    if(xValid){
-        // process primary sensor for X axis; if it fails we'll try the opposite-facing fallback below
-        float wallX = xWall ? this->fieldMaxIn : 0.0f;
-        float outNew = odomPose.x;
-        bool accepted = attemptSensorCorrection(this, xlidar, xl_rel_global_x, xl_rel_global_y, xl_sensor_global_x, xl_sensor_global_y,
-            xDist, true, xWall, wallX, odomPose, DIST_THRESH_IN, ABS_ERR_IN, this->perpWallTolIn, outNew);
-        if(accepted){ newX = outNew; xValid = true; }
-        else {
-            // try fallback: opposite-facing sensor (180 deg rotated)
-            int altXIndex = (xIndex + 2) % 4;
-            if(altXIndex != xIndex){
-                lidar alt = lidars[altXIndex];
-                float altDist = 0.0f;
-                if(readSensorDistance(alt, altDist)){
-                    float alt_rel_global_x = alt.relSensorPos.x * cosT - alt.relSensorPos.y * sinT;
-                    float alt_rel_global_y = alt.relSensorPos.x * sinT + alt.relSensorPos.y * cosT;
-                    float alt_sensor_global_x = odomPose.x + alt_rel_global_x;
-                    float alt_sensor_global_y = odomPose.y + alt_rel_global_y;
-                    float outAlt = odomPose.x;
-                    bool acceptedAlt = attemptSensorCorrection(this, alt, alt_rel_global_x, alt_rel_global_y, alt_sensor_global_x, alt_sensor_global_y,
-                        altDist, true, xWall, wallX, odomPose, DIST_THRESH_IN, ABS_ERR_IN, this->perpWallTolIn, outAlt);
-                    if(acceptedAlt){ newX = outAlt; xValid = true; }
-                    else xValid = false;
-                } else xValid = false;
-            } else xValid = false;
-        }
-    }
-    if(yValid){
-        // process primary sensor for Y axis; if it fails we'll try opposite-facing fallback
-        float wallY = yWall ? this->fieldMaxIn : 0.0f;
-        float outNewY = odomPose.y;
-        bool acceptedY = attemptSensorCorrection(this, ylidar, yl_rel_global_x, yl_rel_global_y, yl_sensor_global_x, yl_sensor_global_y,
-            yDist, false, yWall, wallY, odomPose, DIST_THRESH_IN, ABS_ERR_IN, this->perpWallTolIn, outNewY);
-        if(acceptedY){ newY = outNewY; yValid = true; }
-        else {
-            int altYIndex = (yIndex + 2) % 4;
-            if(altYIndex != yIndex){
-                lidar alt = lidars[altYIndex];
-                float altDist = 0.0f;
-                if(readSensorDistance(alt, altDist)){
-                    float alt_rel_global_x = alt.relSensorPos.x * cosT - alt.relSensorPos.y * sinT;
-                    float alt_rel_global_y = alt.relSensorPos.x * sinT + alt.relSensorPos.y * cosT;
-                    float alt_sensor_global_x = odomPose.x + alt_rel_global_x;
-                    float alt_sensor_global_y = odomPose.y + alt_rel_global_y;
-                    float outAltY = odomPose.y;
-                    bool acceptedAltY = attemptSensorCorrection(this, alt, alt_rel_global_x, alt_rel_global_y, alt_sensor_global_x, alt_sensor_global_y,
-                        altDist, false, yWall, wallY, odomPose, DIST_THRESH_IN, ABS_ERR_IN, this->perpWallTolIn, outAltY);
-                    if(acceptedAltY){ newY = outAltY; yValid = true; }
-                    else yValid = false;
-                } else yValid = false;
-            } else yValid = false;
-        }
-    }
-
-    //6: return deltas (no heading correction in this function)
-    return Pose2d(newX - odomPose.x, newY - odomPose.y, 0);
 }
 
 // --- Small helper utilities to keep getLidarDeltas readable ---
@@ -298,4 +161,156 @@ static bool attemptSensorCorrection(lidarLocalizer* self, const lidar &sensor, f
         outNewAxis = wallCoord - rel_global_y - dist * sin(sensorAbsRad);
     }
     return true;
+}
+
+// Forward declaration for axis processing helper used below in getLidarDeltas
+static bool attemptSensorCorrection(lidarLocalizer* self, const lidar &sensor, float rel_global_x, float rel_global_y,
+    float sx, float sy, float dist, bool isX, bool wallIsMax, float wallCoord, const Pose2d &odomPose,
+    float DIST_THRESH_IN, float ABS_ERR_IN, float PERP_WALL_TOL_IN, float &outNewAxis);
+
+
+Pose2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
+    //1: find closest walls (field assumed 0..144)
+    bool xWall = odomPose.x > 72.0f;
+    bool yWall = odomPose.y > 72.0f;
+
+    // NOTE: xWall/yWall are booleans saying whether the robot is closer to the
+    // max side (144) of the field along that axis. We pick the wall we expect
+    // the lidar to be measuring against.
+
+    //2: figure out which lidars to use.
+    // We compute a discrete robot rotation sector (0..3) based on IMU heading.
+    // The sector is used to index the lidars array which is ordered as
+    // {front, right, back, left} so we can map world X and Y directions to
+    // whichever physical sensors currently face those directions.
+    double headingDeg = 0.0;
+    if(imu) headingDeg = imu->heading();
+    int botRotation = (int)floor((headingDeg + 45.0) / 90.0);
+    botRotation = ((botRotation % 4) + 4) % 4; // make sure in [0,3]
+
+    // Debug: print high-level call info
+    if(this->debugEnabled){
+        printf("getLidarDeltas: odom=(%.2f, %.2f, %.1f), imuHeading=%.2f, botRotation=%d\n", odomPose.x, odomPose.y, odomPose.theta, headingDeg, botRotation);
+    }
+
+    lidar lidars[4] = {*(frontLidar), *(rightLidar), *(backLidar), *(leftLidar)};
+    int xIndex = xWall ? (0 - botRotation + 4) % 4 : (2 - botRotation + 4) % 4;
+    int yIndex = yWall ? (1 - botRotation + 4) % 4 : (3 - botRotation + 4) % 4;
+    lidar xlidar = lidars[xIndex];
+    lidar ylidar = lidars[yIndex];
+
+    //3: read sensor distances (inches) with basic validity checks
+    // We only require positive readings here; later logic uses the object's
+    // configured accuracy model (distThreshIn, absErrIn) to decide whether
+    // to accept or ignore a correction.
+    // Pull tunable params from the instance members so they can be configured
+    // via the constructor.
+    float DIST_THRESH_IN = this->distThreshIn;
+    float ABS_ERR_IN = this->absErrIn;
+
+    bool xValid = xlidar.sensor != nullptr;
+    bool yValid = ylidar.sensor != nullptr;
+    float xDist = 0.0f, yDist = 0.0f;
+    if(xValid){
+        xDist = xlidar.sensor->objectDistance(vex::distanceUnits::in);
+        if(!(xDist > 0.0f)) xValid = false;
+    }
+    if(yValid){
+        yDist = ylidar.sensor->objectDistance(vex::distanceUnits::in);
+        if(!(yDist > 0.0f)) yValid = false;
+    }
+
+    //4: rotate each sensor's mounting offset into the global frame so we can
+    //   form a global sensor position (sx,sy) and reason about the beam geometry.
+    float thRad = utils::degToRad(odomPose.theta);
+    float cosT = cos(thRad);
+    float sinT = sin(thRad);
+
+    float xl_rel_global_x = xlidar.relSensorPos.x * cosT - xlidar.relSensorPos.y * sinT;
+    float xl_rel_global_y = xlidar.relSensorPos.x * sinT + xlidar.relSensorPos.y * cosT;
+
+    float yl_rel_global_x = ylidar.relSensorPos.x * cosT - ylidar.relSensorPos.y * sinT;
+    float yl_rel_global_y = ylidar.relSensorPos.x * sinT + ylidar.relSensorPos.y * cosT;
+
+    // compute sensor global positions (sx, sy)
+    float xl_sensor_global_x = odomPose.x + xl_rel_global_x;
+    float xl_sensor_global_y = odomPose.y + xl_rel_global_y;
+    float yl_sensor_global_x = odomPose.x + yl_rel_global_x;
+    float yl_sensor_global_y = odomPose.y + yl_rel_global_y;
+
+    //5: compute corrected robot X/Y using wall coordinate and sensor absolute orientation
+    // For each axis we:
+    //  - try the primary sensor mapped to that axis
+    //  - if it appears blocked or invalid, try the opposite-facing sensor (fallback)
+    //  - if an accepted sensor is found, compute the sensor-derived robot distance
+    //    and compare against odom; if odom is already within the sensor's accuracy
+    //    we skip correction, otherwise compute corrected coordinate.
+    float newX = odomPose.x; // fallback to odom if invalid
+    float newY = odomPose.y;
+
+    if(xValid){
+        // process primary sensor for X axis; if it fails we'll try the opposite-facing fallback below
+        float wallX = xWall ? this->fieldMaxIn : 0.0f;
+        float outNew = odomPose.x;
+        bool accepted = attemptSensorCorrection(this, xlidar, xl_rel_global_x, xl_rel_global_y, xl_sensor_global_x, xl_sensor_global_y,
+            xDist, true, xWall, wallX, odomPose, DIST_THRESH_IN, ABS_ERR_IN, this->perpWallTolIn, outNew);
+        if(this->debugEnabled){
+            printf("X-axis primary sensor idx=%d dist=%.2f sx=%.2f sy=%.2f -> accepted=%d outNew=%.2f\n", xIndex, xDist, xl_sensor_global_x, xl_sensor_global_y, accepted, outNew);
+        }
+        if(accepted){ newX = outNew; xValid = true; }
+        else {
+            // try fallback: opposite-facing sensor (180 deg rotated)
+            int altXIndex = (xIndex + 2) % 4;
+            if(altXIndex != xIndex){
+                lidar alt = lidars[altXIndex];
+                float altDist = 0.0f;
+                if(readSensorDistance(alt, altDist)){
+                    float alt_rel_global_x = alt.relSensorPos.x * cosT - alt.relSensorPos.y * sinT;
+                    float alt_rel_global_y = alt.relSensorPos.x * sinT + alt.relSensorPos.y * cosT;
+                    float alt_sensor_global_x = odomPose.x + alt_rel_global_x;
+                    float alt_sensor_global_y = odomPose.y + alt_rel_global_y;
+                    float outAlt = odomPose.x;
+                    bool acceptedAlt = attemptSensorCorrection(this, alt, alt_rel_global_x, alt_rel_global_y, alt_sensor_global_x, alt_sensor_global_y,
+                        altDist, true, xWall, wallX, odomPose, DIST_THRESH_IN, ABS_ERR_IN, this->perpWallTolIn, outAlt);
+                    if(this->debugEnabled){
+                        printf("X-axis fallback sensor idx=%d dist=%.2f sx=%.2f sy=%.2f -> accepted=%d outAlt=%.2f\n", altXIndex, altDist, alt_sensor_global_x, alt_sensor_global_y, acceptedAlt, outAlt);
+                    }
+                    if(acceptedAlt){ newX = outAlt; xValid = true; }
+                    else xValid = false;
+                } else xValid = false;
+            } else xValid = false;
+        }
+    }
+    if(yValid){
+        // process primary sensor for Y axis; if it fails we'll try opposite-facing fallback
+        float wallY = yWall ? this->fieldMaxIn : 0.0f;
+        float outNewY = odomPose.y;
+        bool acceptedY = attemptSensorCorrection(this, ylidar, yl_rel_global_x, yl_rel_global_y, yl_sensor_global_x, yl_sensor_global_y,
+            yDist, false, yWall, wallY, odomPose, DIST_THRESH_IN, ABS_ERR_IN, this->perpWallTolIn, outNewY);
+        if(acceptedY){ newY = outNewY; yValid = true; }
+        else {
+            int altYIndex = (yIndex + 2) % 4;
+            if(altYIndex != yIndex){
+                lidar alt = lidars[altYIndex];
+                float altDist = 0.0f;
+                if(readSensorDistance(alt, altDist)){
+                    float alt_rel_global_x = alt.relSensorPos.x * cosT - alt.relSensorPos.y * sinT;
+                    float alt_rel_global_y = alt.relSensorPos.x * sinT + alt.relSensorPos.y * cosT;
+                    float alt_sensor_global_x = odomPose.x + alt_rel_global_x;
+                    float alt_sensor_global_y = odomPose.y + alt_rel_global_y;
+                    float outAltY = odomPose.y;
+                    bool acceptedAltY = attemptSensorCorrection(this, alt, alt_rel_global_x, alt_rel_global_y, alt_sensor_global_x, alt_sensor_global_y,
+                        altDist, false, yWall, wallY, odomPose, DIST_THRESH_IN, ABS_ERR_IN, this->perpWallTolIn, outAltY);
+                    if(this->debugEnabled){
+                        printf("Y-axis fallback sensor idx=%d dist=%.2f sx=%.2f sy=%.2f -> accepted=%d outAltY=%.2f\n", altYIndex, altDist, alt_sensor_global_x, alt_sensor_global_y, acceptedAltY, outAltY);
+                    }
+                    if(acceptedAltY){ newY = outAltY; yValid = true; }
+                    else yValid = false;
+                } else yValid = false;
+            } else yValid = false;
+        }
+    }
+
+    //6: return deltas (no heading correction in this function)
+    return Pose2d(newX - odomPose.x, newY - odomPose.y, 0);
 }
