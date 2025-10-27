@@ -46,3 +46,11 @@ float utils::angleDiff(float angle1, float angle2) {
     float diff = angle1 - angle2;
     return wrapAngle180(diff);  // Returns the smallest angle difference
 }
+
+float utils::mmToInches(float mm){
+    return mm / 25.4f;
+}
+
+float utils::inchesToMm(float inches){
+    return inches * 25.4f;
+}

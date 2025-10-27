@@ -79,4 +79,6 @@ class utils {
         static float toVolt(float percent);
         static float toPercent(float volt);
         static float angleDiff(float angle1, float angle2);
+        static float mmToInches(float mm);
+        static float inchesToMm(float inches);
 };
