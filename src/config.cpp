@@ -1,19 +1,11 @@
 #include "../include/config.h"
 
 /*---------------------------------*/
-/*                                 */
 /*       Drivetrain Control        */
-/*                                 */
 /*---------------------------------*/ 
 
 //left motors, right motors, controller, drive speed, turn speed, drive deadzone, turn deadzone
 drive Drive = drive(&leftDrive, &rightDrive, &Controller, 1.0f, 1.0f, 5.0f, 5.0f);
-
-/*---------------------------------*/
-/*                                 */
-/*         Intake Manager          */
-/*                                 */
-/*---------------------------------*/ 
 
 /*---------------------------------*/
 /*          Intake Modes           */
@@ -112,19 +104,11 @@ intakeMgr IntakeManager = intakeMgr(
 );
 
 /*---------------------------------*/
-/*                                 */
 /*        Pneumatic control        */
-/*                                 */
 /*---------------------------------*/ 
 
 pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonY);
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonDown);
-
-/*---------------------------------*/
-/*                                 */
-/*            Odometry             */
-/*                                 */
-/*---------------------------------*/ 
 
 /*---------------------------------*/
 /*            Odom Pods            */
@@ -138,3 +122,34 @@ odomPod horizontalPod = odomPod(&horizontal, 2, 2);
 /*---------------------------------*/ 
 
 odom Odometry = odom(&verticalPod, &horizontalPod, &imu);
+
+/*---------------------------------*/
+/*          Lidar Objects          */
+/*---------------------------------*/ 
+
+lidar frontLidar = lidar(&frontDistance, 0.0f, 0.0f, 0.0f);
+lidar leftLidar = lidar(&leftDistance, 0.0f, 0.0f, 90.0f);
+lidar backLidar = lidar(&backDistance, 0.0f, 0.0f, 180.0f);
+lidar rightLidar = lidar(&rightDistance, 0.0f, 0.0f, 270.0f);
+
+/*---------------------------------*/
+/*      Lidar Localizer Object     */
+/*---------------------------------*/ 
+
+lidarLocalizer LidarLocalizer = lidarLocalizer(&frontLidar, &leftLidar, &backLidar, &rightLidar, &imu, 
+    //Obstacles Point2d(centerX, centerY), radius
+    //Matchloader
+    Point2d(24.0f, 3.0f), 5.0f, 
+    //long goal riser
+    Point2d(24.0f, 48.0f), 8.0f);
+
+/*---------------------------------*/
+/*        Localizer Object         */
+/*---------------------------------*/
+
+localizer Localizer = localizer(Odometry, LidarLocalizer);
+
+/*---------------------------------*/
+/*           END OF FILE           */
+/*---------------------------------*/
+//for now still gotta do config for auton stuffs lmao it aint over

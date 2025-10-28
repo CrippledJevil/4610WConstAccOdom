@@ -71,6 +71,12 @@ void odom::startTracking(){
     prevTime = vex::timer::systemHighResolution();
 }
 
+void odom::movePos(Pose2d delta){
+    currentPosMutex.lock();
+    currentPos = currentPos + delta;
+    currentPosMutex.unlock();
+}
+
 void odom::update(void* params){
     odom* This = static_cast<odom*>(params);
     while(true){

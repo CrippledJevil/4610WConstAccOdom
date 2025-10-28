@@ -26,3 +26,8 @@ extern vex::rotation vertical;
 extern vex::rotation horizontal;
 
 extern vex::inertial imu;
+
+extern vex::distance frontDistance;
+extern vex::distance backDistance;
+extern vex::distance leftDistance;
+extern vex::distance rightDistance;

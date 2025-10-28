@@ -53,5 +53,6 @@ class odom{
         void setPos(Pose2d pos);
         Pose2d getPos();
         void startTracking();
+        void movePos(Pose2d delta);
         static void update(void* params);
 };

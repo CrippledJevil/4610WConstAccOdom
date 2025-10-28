@@ -3,6 +3,8 @@
 #include "subsystems/pistonToggle.h"
 #include "subsystems/intakeMgr.h"
 #include "localizer/odom.h"
+#include "localizer/lidar.h"
+#include "localizer/localizer.h"
 #include "vex.h"
 #include "devices.h"
 

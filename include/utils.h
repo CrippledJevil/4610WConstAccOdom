@@ -48,6 +48,9 @@ struct Pose2d{
     bool operator!=(const Pose2d& other){
         return (x != other.x) || (y != other.y) || (theta != other.theta);
     }
+    bool operator==(const Pose2d& other){
+        return (x == other.x) && (y == other.y) && (theta == other.theta);
+    }
 };
 
 inline Point2d::Point2d(const Pose2d& pose) :
