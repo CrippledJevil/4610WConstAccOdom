@@ -59,10 +59,11 @@ bool lidarLocalizer::isLidarInvalid(lidar* ldr, Pose2d robotPose, int wall){
     float sx = robotPose.x + ldr->relSensorPos.x * cos(utils::degToRad(robotPose.theta)) - ldr->relSensorPos.y * sin(utils::degToRad(robotPose.theta));
     float sy = robotPose.y + ldr->relSensorPos.x * sin(utils::degToRad(robotPose.theta)) + ldr->relSensorPos.y * cos(utils::degToRad(robotPose.theta));
 
+    Pose2d lidarLine(sx, sy, m);
     /*--------------------------------------*/
     /* Check both forms of lidar invalidity */
     /*--------------------------------------*/
-    return doesLidarHitPerpWall(Pose2d(sx, sy, m), wall) || isRayBlockedByObstacles(Pose2d(sx, sy, m), robotPose);
+    return doesLidarHitPerpWall(lidarLine, wall) || isRayBlockedByObstacles(lidarLine, robotPose);
 }
 
 Pose2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
