@@ -127,16 +127,16 @@ odom Odometry = odom(&verticalPod, &horizontalPod, &imu);
 /*          Lidar Objects          */
 /*---------------------------------*/ 
 
-lidar frontLidar = lidar(&frontDistance, 0.0f, 0.0f, 0.0f);
-lidar leftLidar = lidar(&leftDistance, 0.0f, 0.0f, 90.0f);
-lidar backLidar = lidar(&backDistance, 0.0f, 0.0f, 180.0f);
-lidar rightLidar = lidar(&rightDistance, 0.0f, 0.0f, 270.0f);
+lidar frontL = lidar(&frontDistance, 0.0f, 0.0f, 0.0f);
+lidar leftL = lidar(&leftDistance, 0.0f, 0.0f, 90.0f);
+lidar backL = lidar(&backDistance, 0.0f, 0.0f, 180.0f);
+lidar rightL = lidar(&rightDistance, 0.0f, 0.0f, 270.0f);
 
 /*---------------------------------*/
 /*      Lidar Localizer Object     */
 /*---------------------------------*/ 
 
-lidarLocalizer LidarLocalizer = lidarLocalizer(&frontLidar, &leftLidar, &backLidar, &rightLidar, &imu, 
+lidarLocalizer LidarLocalizer = lidarLocalizer(&frontL, &leftL, &backL, &rightL, &imu, 
     //Obstacles Point2d(centerX, centerY), radius
     //Matchloader
     Point2d(24.0f, 3.0f), 5.0f, 
