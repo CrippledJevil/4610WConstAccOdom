@@ -13,9 +13,9 @@ class localizer{
         odom odomLocal;
         vex::thread trackingThread;
         localizer(odom Odom, lidarLocalizer LidarLocal) :
-            odomLocal(Odom),
+            Pos(0,0,0),
             lidarLocal(LidarLocal),
-            Pos(0,0,0)
+            odomLocal(Odom)
             {};
         void startTracking();
         static void trackingTask(void* params);
