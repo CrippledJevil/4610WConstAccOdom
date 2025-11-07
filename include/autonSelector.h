@@ -1,6 +1,9 @@
 #pragma once
 #include "vex.h"
 #include <cmath>
+#include <regex>
+#include <string>
+#include <iostream>
 class autonSelector {
     public:
         vex::brain* Brain;
@@ -16,13 +19,15 @@ class autonSelector {
         char** autonLabels;
         bool selecting = true;
         void (**autons)(bool);
-        autonSelector(vex::brain* b, char** labels, void (**autons)(bool)) : 
+        autonSelector(vex::brain* b, char** labels, void (**autons)(bool), int count = 8) : 
             Brain(b), 
             autonLabels(labels),
-            autons(autons)
+            autons(autons),
+            autonCount(count)
             {};
         void runSelector();
-        void drawButton(float x, float y, char* label, bool selected = false);
+        void drawButton(float x, float y, const char* label, bool selected = false);
         void stopSelector();
         void runAuton();
+        int autonCount;
 };

@@ -49,7 +49,11 @@ class odom{
         odom(odomPod* v, odomPod* h, vex::inertial* i) :
             verticalPod(v),
             horizontalPod(h),
-            inertial(i)
+            inertial(i),
+            currentPos(0, 0, 0),
+            lastRelativeDelta(0, 0, 0),
+            lastLoop(0.001), // Initialize with a small non-zero value
+            prevTime(vex::timer::systemHighResolution())
             {};
         void setPos(Pose2d pos);
         Pose2d getPos();

@@ -21,9 +21,9 @@ intakeSetting Intake(
         {motorVal(100.0f, topStage)}
     },
     {
-        {pneumaticVal(false, hood)}
+        {pneumaticVal(true, hood)}
     },
-    &Controller.ButtonL1
+    &Controller.ButtonR1
 );
 
 intakeSetting Outtake(
@@ -33,7 +33,7 @@ intakeSetting Outtake(
         {motorVal(-100.0f, topStage)}
     },
     {
-        {pneumaticVal(false, hood)}
+        {pneumaticVal(true, hood)}
     },
     &Controller.ButtonL2
 );
@@ -45,10 +45,9 @@ intakeSetting Topscoring(
         {motorVal(100.0f, topStage)}
     },
     {
-        {pneumaticVal(true, hood)},
-        {pneumaticVal(true, lift)}
+        {pneumaticVal(false, hood)},
     },
-    &Controller.ButtonR1
+    &Controller.ButtonR2
 );
 
 intakeSetting Midscoring(
@@ -59,7 +58,6 @@ intakeSetting Midscoring(
     },
     {
         {pneumaticVal(true, hood)},
-        {pneumaticVal(false, lift)}
     },
     &Controller.ButtonR2
 );
@@ -83,7 +81,6 @@ intakeSetting Stop(
         {motorVal(0.0f, topStage)}
     },
     {
-        {pneumaticVal(false, hood)}
     },
     &Controller.ButtonA
 );
@@ -107,8 +104,9 @@ intakeMgr IntakeManager = intakeMgr(
 /*        Pneumatic control        */
 /*---------------------------------*/ 
 
-pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonY);
-pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonDown);
+pistonToggle LiftToggle = pistonToggle(&lift, &Controller.ButtonY);
+pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonX);
+pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
 
 /*---------------------------------*/
 /*            Odom Pods            */
@@ -147,7 +145,26 @@ lidarLocalizer LidarLocalizer = lidarLocalizer(&frontL, &leftL, &backL, &rightL,
 /*        Localizer Object         */
 /*---------------------------------*/
 
-localizer Localizer = localizer(Odometry, LidarLocalizer);
+// localizer Localizer = localizer(Odometry, LidarLocalizer);
+
+/*---------------------------------*/
+/*         Auton Selector          */
+/*---------------------------------*/
+char* autonLabels[] = {
+    (char *)"Left Side 7+2",
+    (char *)"Right Side 7+2",
+    (char *)"Solo 3+3+9",
+    (char *)"Skills"
+};
+
+void (*autonFunctions[])(bool) = {
+    &LeftSide72,
+    &RightSide72,
+    &Solo339,
+    &Skills
+};
+
+autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions, 4);
 
 /*---------------------------------*/
 /*           END OF FILE           */

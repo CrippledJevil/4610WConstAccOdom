@@ -1,6 +1,7 @@
 #pragma once
 #include "vex.h"
 #include <vector>
+#include <iostream>
 #include "utils.h"
 
 enum intakeValues {
