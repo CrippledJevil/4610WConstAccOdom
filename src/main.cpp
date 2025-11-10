@@ -1,5 +1,6 @@
 #include "vex.h"
 #include "config.h"
+#include "devices.h"
 
 using namespace vex;
 
@@ -10,7 +11,7 @@ void pre_auton(void) {
 }
 
 void autonomous(void) {
-  
+  AutonSelector.runAuton();
 }
 
 void usercontrol(void) {

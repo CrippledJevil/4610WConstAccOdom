@@ -1,4 +1,4 @@
-#include "autonSelector.h"
+#include "autons/autonSelector.h"
 
 std::vector<std::string> splitBySpaceRegex(const std::string& input) {
     std::regex space_regex("\\s+"); 

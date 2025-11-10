@@ -1,4 +1,4 @@
-#include "autons.h"
+#include "autons/autons.h"
 
 void LeftSide72(bool teamColor) {
     // Autonomous code for Left Side 72-point routine

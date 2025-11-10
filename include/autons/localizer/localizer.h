@@ -1,8 +1,8 @@
 #pragma once
 #include "vex.h"
 #include "utils.h"
-#include "localizer/lidar.h"
-#include "localizer/odom.h"
+#include "autons/localizer/lidar.h"
+#include "autons/localizer/odom.h"
 
 class localizer{
     public:

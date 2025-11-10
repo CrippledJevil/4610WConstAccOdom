@@ -1,4 +1,4 @@
-#include "localizer/lidar.h"
+#include "autons/localizer/lidar.h"
 
 bool lidarLocalizer::doesLidarHitPerpWall(Pose2d line, int wall){
     if(wall%2==0){ //x wall
