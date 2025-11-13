@@ -19,7 +19,7 @@ vex::motor_group rightDrive = vex::motor_group(R1, R2, R3);
 //Intake Motors
 vex::motor bottomStage600 = vex::motor(vex::PORT11, vex::ratio6_1, true);
 vex::motor bottomStage = vex::motor(vex::PORT2, vex::ratio18_1, true);
-vex::motor topStage = vex::motor(vex::PORT10, vex::ratio18_1, true);
+vex::motor topStage = vex::motor(vex::PORT10, vex::ratio18_1, false);
 
 //Pneumatics
 vex::digital_out hood = vex::digital_out(Brain.ThreeWirePort.A);

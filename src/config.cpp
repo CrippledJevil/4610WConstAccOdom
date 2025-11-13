@@ -109,64 +109,6 @@ pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonX);
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
 
 /*---------------------------------*/
-/*            Odom Pods            */
-/*---------------------------------*/ 
-
-odomPod verticalPod = odomPod(&vertical, 2, 2);
-odomPod horizontalPod = odomPod(&horizontal, 2, 2);
-
-/*---------------------------------*/
-/*         Odometry Object         */
-/*---------------------------------*/ 
-
-odom Odometry = odom(&verticalPod, &horizontalPod, &imu);
-
-/*---------------------------------*/
-/*          Lidar Objects          */
-/*---------------------------------*/ 
-
-lidar frontL = lidar(&frontDistance, 0.0f, 0.0f, 0.0f);
-lidar leftL = lidar(&leftDistance, 0.0f, 0.0f, 90.0f);
-lidar backL = lidar(&backDistance, 0.0f, 0.0f, 180.0f);
-lidar rightL = lidar(&rightDistance, 0.0f, 0.0f, 270.0f);
-
-/*---------------------------------*/
-/*      Lidar Localizer Object     */
-/*---------------------------------*/ 
-
-lidarLocalizer LidarLocalizer = lidarLocalizer(&frontL, &leftL, &backL, &rightL, &imu, 
-    //Obstacles Point2d(centerX, centerY), radius
-    //Matchloader
-    Point2d(24.0f, 3.0f), 5.0f, 
-    //long goal riser
-    Point2d(24.0f, 48.0f), 8.0f);
-
-/*---------------------------------*/
-/*        Localizer Object         */
-/*---------------------------------*/
-
-// localizer Localizer = localizer(Odometry, LidarLocalizer);
-
-/*---------------------------------*/
-/*         Auton Selector          */
-/*---------------------------------*/
-char* autonLabels[] = {
-    (char *)"Left Side 7+2",
-    (char *)"Right Side 7+2",
-    (char *)"Solo 3+3+9",
-    (char *)"Skills"
-};
-
-void (*autonFunctions[])(bool) = {
-    &LeftSide72,
-    &RightSide72,
-    &Solo339,
-    &Skills
-};
-
-autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions, 4);
-
-/*---------------------------------*/
 /*           END OF FILE           */
 /*---------------------------------*/
 //for now still gotta do config for auton stuffs lmao it aint over
