@@ -11,7 +11,7 @@ class localizer{
         void setPos(Pose2d newPos);
         lidarLocalizer lidarLocal;
         odom odomLocal;
-        vex::thread trackingThread;
+        vex::thread* trackingThread;
         localizer(odom Odom, lidarLocalizer LidarLocal) :
             Pos(0,0,0),
             lidarLocal(LidarLocal),

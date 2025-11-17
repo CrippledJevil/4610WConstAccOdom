@@ -14,11 +14,13 @@ void init(float kp, float ki, float kd, float tkp, float tki, float tkd, vex::mo
 }
 void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, float tout, bool final, bool reverse, bool wrongWay){
     // Initialize variables outside of loop for performance increase
-    Pose2d currentPos = PIDs::Localizer->getPos();
+    Pose2d currentPos;
     float distance = 0;
     float targetAngle = 0;
     float angleError = 0;
+    float prevAngleError = angleError;
     float cosA = 0;
+    bool wrongWayFlag = wrongWay;
 
     float P = 0;
     float I = 0;
@@ -40,12 +42,14 @@ void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, 
         distance = utils::distanceBetweenPoints(Point2d(currentPos.x, currentPos.y), pos);
         targetAngle = utils::angleBetweenPoints(Point2d(currentPos.x, currentPos.y), pos);
         angleError = utils::angleDiff(targetAngle, PIDs::imu->heading());
+        if (wrongWay&&prevAngleError*angleError<0) wrongWayFlag = false;
+        if (wrongWayFlag) angleError = angleError > 0 ? angleError - 360.0f : angleError + 360.0f;
+        prevAngleError = angleError;
+        // Account for wrong way turning: force robot to turn the long way to face target
         cosA = cos(utils::degToRad(angleError));
         distance *= (cosA/fabs(cosA));
         // Account for reverse driving
         if (reverse) angleError = utils::wrapAngle180(angleError + 180);
-        // Account for wrong way turning: force robot to turn the long way to face target
-        if (wrongWay) angleError = angleError > 0 ? angleError - 360.0f : angleError + 360.0f;
         // Drive PID calculations
         P = distance;
         if (P*prevP < 0) I = 0;

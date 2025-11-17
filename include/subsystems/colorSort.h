@@ -1,7 +1,7 @@
 #pragma once
 #include "vex.h"
 
-class colorSort{
+class colorSorter{
     public:
     vex::optical* colorSensor;
     int minBlue;
@@ -12,7 +12,7 @@ class colorSort{
     bool blue = false;
     bool red = false;
     vex::thread* colorSortThread;
-    colorSort(vex::optical* sensor, int minB, int maxB, int minR, int maxR):
+    colorSorter(vex::optical* sensor, int minB, int maxB, int minR, int maxR):
         colorSensor(sensor),
         minBlue(minB),
         maxBlue(maxB),

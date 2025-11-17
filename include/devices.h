@@ -22,6 +22,7 @@ extern vex::digital_out hood;
 extern vex::digital_out lift;
 extern vex::digital_out wing;
 extern vex::digital_out tongue;
+extern vex::digital_out colorSortFlap;
 
 extern vex::rotation vertical;
 extern vex::rotation horizontal;
@@ -32,3 +33,5 @@ extern vex::distance frontDistance;
 extern vex::distance backDistance;
 extern vex::distance leftDistance;
 extern vex::distance rightDistance;
+
+extern vex::optical colorSortIntake;

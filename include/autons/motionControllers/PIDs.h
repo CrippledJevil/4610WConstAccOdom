@@ -1,6 +1,7 @@
 #pragma once
 #include "vex.h"
 #include "autons/localizer/localizer.h"
+#include <vector>
 namespace PIDs{
     float kP;
     float kI;
@@ -19,5 +20,5 @@ namespace PIDs{
     void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, float tout = timeout, bool final = false, bool reverse = false, bool wrongWay = false);
     void turnToAngle(float angle, float minSpeed, float maxSpeed, float tout = timeout, bool final = false, bool wrongWay = false);
     void turnToPoint(Point2d pos, float minSpeed, float maxSpeed, float tout = timeout, bool final = false, bool wrongWay = false);
-    void purePursuit(Point2d init, Point2d initControl, Point2d target, Point2d targetControl, float minSpeed, float maxSpeed, float tout = timeout, bool final = false, bool wrongWay = false);
+    void purePursuit(std::vector<Point2d> path, float minSpeed, float maxSpeed, float tout = timeout, bool final = false, bool wrongWay = false);
 }

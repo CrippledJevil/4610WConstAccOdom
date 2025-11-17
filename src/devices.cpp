@@ -19,31 +19,32 @@ vex::motor_group rightDrive = vex::motor_group(R1, R2, R3);
 //Intake Motors
 vex::motor bottomStage600 = vex::motor(vex::PORT11, vex::ratio6_1, true);
 vex::motor bottomStage = vex::motor(vex::PORT2, vex::ratio18_1, true);
-vex::motor topStage = vex::motor(vex::PORT10, vex::ratio18_1, true);
+vex::motor topStage = vex::motor(vex::PORT10, vex::ratio18_1, false);
 
 //Pneumatics
 vex::digital_out hood = vex::digital_out(Brain.ThreeWirePort.A);
 vex::digital_out lift = vex::digital_out(Brain.ThreeWirePort.H);
-vex::digital_out wing = vex::digital_out(Brain.ThreeWirePort.G);
+vex::digital_out colorSortFlap = vex::digital_out(Brain.ThreeWirePort.G);
 vex::digital_out tongue = vex::digital_out(Brain.ThreeWirePort.F);
+vex::digital_out wing = vex::digital_out(Brain.ThreeWirePort.E);
 
 //Pods
-vex::rotation vertical = vex::rotation(vex::PORT10);
-vex::rotation horizontal = vex::rotation(vex::PORT7);
+vex::rotation vertical = vex::rotation(vex::PORT15, true);
+vex::rotation horizontal = vex::rotation(vex::PORT4);
 
 //Inertial
-vex::inertial imu = vex::inertial(vex::PORT4, vex::left);
+vex::inertial imu = vex::inertial(vex::PORT7, vex::left);
 
 //Localizer Lidar Sensors
 vex::distance frontDistance = vex::distance(vex::PORT13);
-vex::distance backDistance = vex::distance(vex::PORT14);
-vex::distance leftDistance = vex::distance(vex::PORT15);
-vex::distance rightDistance = vex::distance(vex::PORT16);
+vex::distance backDistance = vex::distance(vex::PORT12);
+vex::distance leftDistance = vex::distance(vex::PORT5);
+vex::distance rightDistance = vex::distance(vex::PORT19);
 
 //Intake Lidars
 vex::distance bottomIntakeLidar = vex::distance(vex::PORT17);
 vex::distance topIntakeLidar = vex::distance(vex::PORT18);
 
 //Intake Color sensors
-vex::color colorSortIntake = vex::color(vex::PORT19);
-vex::color colorSortTongue = vex::color(vex::PORT20);
+vex::optical colorSortIntake = vex::optical(vex::PORT16);
+vex::optical colorSortTongue = vex::optical(vex::PORT20);

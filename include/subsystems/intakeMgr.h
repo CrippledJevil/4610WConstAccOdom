@@ -3,6 +3,8 @@
 #include <vector>
 #include <iostream>
 #include "utils.h"
+#include "subsystems/colorSort.h"
+#include "devices.h"
 
 enum intakeValues {
     intake = 0,
@@ -46,14 +48,26 @@ class intakeMgr{
     public:
         std::vector<intakeSetting> intakeSettings;
         vex::thread* intakeSpin;
+        vex::thread* colorSortThread;
+        colorSorter* colorSort;
+        vex::digital_out* colorSortPiston;
         intakeValues intakeSet;
+        bool team;
+        int waitMs;
         static void intakeSpinner(void* params);
         static void driverIntakeMgr(void* params);
+        static void colorSortTask(void* params);
         void startDriveControl();
-        intakeMgr(std::vector<intakeSetting> i) :
+        void colorSortTask();
+        intakeMgr(std::vector<intakeSetting> i, colorSorter* colorSorter, bool team, int waitMs, vex::digital_out* colorSortPiston) :
             intakeSettings(i),
-            intakeSet(intakeValues::stop)
+            colorSort(colorSorter),
+            intakeSet(intakeValues::stop),
+            waitMs(waitMs),
+            team(team),
+            colorSortPiston(colorSortPiston)
             {
                 intakeSpin = new vex::thread(intakeSpinner, this);
+                colorSortThread = new vex::thread(colorSortTask, this);
             };
 };

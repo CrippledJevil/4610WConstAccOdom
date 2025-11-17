@@ -24,8 +24,8 @@ void usercontrol(void) {
     wait(100, msec);
   }
   Controller.Screen.clearScreen();
-  Odometry.startTracking();
   Drive.startDriveControl();
+  Localizer.startTracking();
   IntakeManager.startDriveControl();
   LiftToggle.startDriveControl();
   WingToggle.startDriveControl();
@@ -33,9 +33,8 @@ void usercontrol(void) {
   while (1) {
     Controller.Screen.clearScreen();
     Controller.Screen.setCursor(1,1);
-    Pose2d pos = Odometry.getPos();
-    Controller.Screen.print("X: %.2f Y: %.2f T: %.2f", pos.x, pos.y, pos.theta);
-    wait(50, msec);
+    Pose2d pos = Localizer.getPos();
+    wait(100, msec);
   }
 }
 

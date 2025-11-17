@@ -2,6 +2,7 @@
 #include "subsystems/drive.h"
 #include "subsystems/pistonToggle.h"
 #include "subsystems/intakeMgr.h"
+#include "subsystems/colorSort.h"
 #include "autons/localizer/odom.h"
 #include "autons/localizer/lidar.h"
 #include "autons/localizer/localizer.h"
@@ -17,7 +18,9 @@ extern intakeMgr IntakeManager;
 extern pistonToggle WingToggle;
 extern pistonToggle TongueToggle;
 extern pistonToggle LiftToggle;
+extern pistonToggle ColorSortFlapToggle;
 
 extern autonSelector AutonSelector;
 
 extern odom Odometry;
+extern localizer Localizer;

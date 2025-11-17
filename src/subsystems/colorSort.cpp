@@ -1,26 +1,28 @@
 #include "subsystems/colorSort.h"
 
-void colorSort::startDetecting(){
+void colorSorter::startDetecting(){
     sorting = true;
+    colorSensor->setLight(vex::ledState::on);
+    colorSensor->setLightPower(100, vex::percentUnits::pct);
     colorSortThread = new vex::thread(colorSorting, this);
 }
 
-void colorSort::stopDetecting(){
+void colorSorter::stopDetecting(){
     sorting = false;
     colorSortThread->join();
     delete colorSortThread;
 }
 
-bool colorSort::isBlue(){
+bool colorSorter::isBlue(){
     return blue;
 }
 
-bool colorSort::isRed(){
+bool colorSorter::isRed(){
     return red;
 }
 
-void colorSort::colorSorting(void* params){
-    colorSort* This = static_cast<colorSort*>(params);
+void colorSorter::colorSorting(void* params){
+    colorSorter* This = static_cast<colorSorter*>(params);
     while(This->sorting){
         int hue = This->colorSensor->hue();
         if(hue >= This->minBlue && hue <= This->maxBlue){

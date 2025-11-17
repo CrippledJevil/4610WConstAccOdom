@@ -4,7 +4,7 @@ void intakeMgr::intakeSpinner(void* params){
     intakeMgr* Manager = static_cast<intakeMgr*>(params);
     while(true){
         intakeSetting toSpin = Manager->intakeSettings[Manager->intakeSet];
-        // Handle motors
+        if(Manager->intakeSet==intakeValues::topScoring&&!lift.value()) toSpin = Manager->intakeSettings[intakeValues::midScoring];
         for(int i = 0; i < toSpin.speeds.size(); i++){
             toSpin.speeds[i].motor->spin(vex::fwd, utils::toVolt(toSpin.speeds[i].motorSpeed), vex::volt);
         }
@@ -34,6 +34,30 @@ void intakeMgr::driverIntakeMgr(void* params){
         }
         Manager->intakeSet = intakeValues::stop;
         end:
+        vex::task::sleep(5);
+    }
+}
+
+void intakeMgr::colorSortTask(void* params){
+    intakeMgr* Manager = static_cast<intakeMgr*>(params);
+    if(Manager->colorSort != nullptr) Manager->colorSort->startDetecting();
+    else return;
+    while(true){
+        if(Manager->intakeSet != intakeValues::colorSort){
+            vex::task::sleep(5);
+            continue;
+        }
+        if(Manager->team&&Manager->colorSort->isBlue()){
+            Manager->colorSortPiston->set(false);
+            vex::task::sleep(Manager->waitMs);
+            continue;
+        } 
+        if(!Manager->team&&Manager->colorSort->isRed()){
+            Manager->colorSortPiston->set(false);
+            vex::task::sleep(Manager->waitMs);
+            continue;
+        }
+        Manager->colorSortPiston->set(true);
         vex::task::sleep(5);
     }
 }

@@ -28,7 +28,7 @@ intakeSetting Intake(
 
 intakeSetting Outtake(
     {
-        {motorVal(-100.0f, bottomStage600)},
+        {motorVal(-40.0f, bottomStage600)},
         {motorVal(-100.0f, bottomStage)},
         {motorVal(-100.0f, topStage)}
     },
@@ -38,7 +38,7 @@ intakeSetting Outtake(
     &Controller.ButtonL2
 );
 
-intakeSetting Topscoring(
+intakeSetting Scoring(
     {
         {motorVal(100.0f, bottomStage600)},
         {motorVal(100.0f, bottomStage)},
@@ -54,24 +54,24 @@ intakeSetting Midscoring(
     {
         {motorVal(100.0f, bottomStage600)},
         {motorVal(100.0f, bottomStage)},
-        {motorVal(100.0f, topStage)}
+        {motorVal(10.0f, topStage)}
     },
     {
-        {pneumaticVal(true, hood)},
+        {pneumaticVal(false, hood)},
     },
     &Controller.ButtonR2
 );
 
 intakeSetting Colorsort(
     {
-        {motorVal(75.0f, bottomStage600)},
-        {motorVal(75.0f, bottomStage)},
+        {motorVal(35.0f, bottomStage600)},
+        {motorVal(100.0f, bottomStage)},
         {motorVal(100.0f, topStage)}
     },
     {
-        {pneumaticVal(false, hood)}
+        {pneumaticVal(true, hood)}
     },
-    &Controller.ButtonUp
+    &Controller.ButtonL1
 );
 
 intakeSetting Stop(
@@ -89,15 +89,22 @@ intakeSetting Stop(
 /*         Intake Manager          */
 /*---------------------------------*/ 
 
+//Color Sort
+colorSorter ColorSort = colorSorter(&colorSortIntake, 150, 300, 10, 50);
+
 intakeMgr IntakeManager = intakeMgr(
     {
         Intake,
         Outtake,
-        Topscoring,
+        Scoring,
         Midscoring,
         Colorsort,
         Stop
-    }
+    },
+    &ColorSort,
+    true,
+    1000,
+    &colorSortFlap
 );
 
 /*---------------------------------*/
@@ -105,15 +112,16 @@ intakeMgr IntakeManager = intakeMgr(
 /*---------------------------------*/ 
 
 pistonToggle LiftToggle = pistonToggle(&lift, &Controller.ButtonY);
-pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonX);
+pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonLeft);
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
+pistonToggle ColorSortFlapToggle = pistonToggle(&colorSortFlap, &Controller.ButtonX, true);
 
 /*---------------------------------*/
 /*            Odom Pods            */
 /*---------------------------------*/ 
 
-odomPod verticalPod = odomPod(&vertical, 2, 2);
-odomPod horizontalPod = odomPod(&horizontal, 2, 2);
+odomPod verticalPod = odomPod(&vertical, 2, -1.5);
+odomPod horizontalPod = odomPod(&horizontal, 2, 4.5);
 
 /*---------------------------------*/
 /*         Odometry Object         */
@@ -125,10 +133,10 @@ odom Odometry = odom(&verticalPod, &horizontalPod, &imu);
 /*          Lidar Objects          */
 /*---------------------------------*/ 
 
-lidar frontL = lidar(&frontDistance, 0.0f, 0.0f, 0.0f);
-lidar leftL = lidar(&leftDistance, 0.0f, 0.0f, 90.0f);
-lidar backL = lidar(&backDistance, 0.0f, 0.0f, 180.0f);
-lidar rightL = lidar(&rightDistance, 0.0f, 0.0f, 270.0f);
+lidar frontL = lidar(&frontDistance, 5.125f, 3.125f, 0.0f);
+lidar leftL = lidar(&leftDistance, -3.25f, 2.875f, 90.0f);
+lidar backL = lidar(&backDistance, 5.375f, -4.5f, 180.0f);
+lidar rightL = lidar(&rightDistance, 0.875f, -4.375f, 270.0f);
 
 /*---------------------------------*/
 /*      Lidar Localizer Object     */
@@ -145,7 +153,7 @@ lidarLocalizer LidarLocalizer = lidarLocalizer(&frontL, &leftL, &backL, &rightL,
 /*        Localizer Object         */
 /*---------------------------------*/
 
-// localizer Localizer = localizer(Odometry, LidarLocalizer);
+localizer Localizer = localizer(Odometry, LidarLocalizer);
 
 /*---------------------------------*/
 /*         Auton Selector          */
