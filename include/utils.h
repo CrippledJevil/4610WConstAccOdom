@@ -84,4 +84,5 @@ class utils {
         static float angleDiff(float angle1, float angle2);
         static float mmToInches(float mm);
         static float inchesToMm(float inches);
+        static float evilahhericlerp(float a, float b, float t);
 };

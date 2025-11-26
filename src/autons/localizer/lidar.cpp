@@ -1,6 +1,11 @@
 #include "autons/localizer/lidar.h"
-
+//DONT INCLUDE xYcomp and yXcomp
 bool lidarLocalizer::doesLidarHitPerpWall(Pose2d line, int wall){
+    // handle near-infinite or near-zero slopes carefully to avoid division by zero
+    const float SLOPE_INF = 1e7f;
+    const float EPS = 1e-7f;
+    if(fabs(line.theta) >= SLOPE_INF) return (wall%2)==0;
+    if(fabs(line.theta) <= EPS) return (wall%2)==1;
     if(wall%2==0){ //x wall
         float wallx = 72*wall;
         //height of the intersection point with the wall
@@ -13,16 +18,15 @@ bool lidarLocalizer::doesLidarHitPerpWall(Pose2d line, int wall){
         float intersectX = (wally - line.y)/line.theta + line.x;
         return (intersectX < 0 || intersectX > 144);
     }
-
 }
 
-bool lidarLocalizer::isRayBlockedByObstacles(Pose2d line, Pose2d robotPose){
+bool lidarLocalizer::isRayBlockedByObstacles(Pose2d line, Pose2d robotPose, float dirX, float dirY){
     //convert point slope to standard form Ax+By+C=0
     float a = -line.theta;
     float b = 1;    
     float c = (line.theta*line.x - line.y);
     //grab obstacle info from class
-    lidarLocalizer::Obstacle obsList[2] = { obstacleA, obstacleB };
+    lidarLocalizer::Obstacle obsList[2] = {obstacleA, obstacleB};
     // determine quadrant of the robot position to know which mirrored obstacles to check
     bool xWall = robotPose.x > 72.0f; //true
     bool yWall = robotPose.y > 72.0f; //false
@@ -36,8 +40,24 @@ bool lidarLocalizer::isRayBlockedByObstacles(Pose2d line, Pose2d robotPose){
         if(obs.radius <= 0.0f) continue;
         float cx = obs.center.x;
         float cy = obs.center.y;
+        // vector from sensor origin to obstacle center
+        float vx = cx - line.x;
+        float vy = cy - line.y;
+        // check whether obstacle is in front of the sensor ray by projecting onto ray direction
+        float proj = vx*dirX + vy*dirY;
+        if(proj < 0.0f){
+            // the center projects behind the sensor; still consider the obstacle if its
+            // radius reaches the sensor (i.e. origin is inside the obstacle) — otherwise ignore
+            float centerDistSq = vx*vx + vy*vy;
+            if(centerDistSq > obs.radius * obs.radius) continue;
+        }
         // b isnt needed in 2nd term since b=1
         float dist = fabs(a*cx + cy + c)/sqrt(a*a + b*b);
+        // if(debugEnabled){
+        //     printf("sensorX: %.2f sensorY: %.2f\n", line.x, line.y);
+        //     printf("a:%.2f , b:%.2f, c:%.2f\n", a, b, c);
+        //     printf("Center(%.2f, %.2f) Radius: %.2f DistToRay: %.2f\n", cx, cy, obs.radius, dist);
+        // }
         if(dist < obs.radius) return true;
     }
     return false;
@@ -49,12 +69,16 @@ bool lidarLocalizer::isLidarInvalid(lidar* ldr, Pose2d robotPose, int wall){
     /*----------------------------------*/
     
     //find the lidar angle
-    float lidarAngle = robotPose.theta + ldr->relSensorPos.theta;
+    float lidarAngle = utils::wrapAngle360(robotPose.theta + ldr->relSensorPos.theta);
     float lidarAngleRad = utils::degToRad(lidarAngle);
+    // direction vector for the lidar ray (unit length)
+    const float dirX = cos(lidarAngleRad);
+    const float dirY = sin(lidarAngleRad);
     //check for slope of infinity
-    if(cos(lidarAngleRad) == 0 ) return false; 
-
-    float m = sin(lidarAngleRad) / cos(lidarAngleRad); // slope = tan(theta)
+    float m;
+    float c = cos(lidarAngleRad);
+    if(c == 0 ) m=1e7f; 
+    else m = sin(lidarAngleRad) / c; // slope = tan(theta)
     //find the sensor global position
     float sx = robotPose.x + ldr->relSensorPos.x * cos(utils::degToRad(robotPose.theta)) - ldr->relSensorPos.y * sin(utils::degToRad(robotPose.theta));
     float sy = robotPose.y + ldr->relSensorPos.x * sin(utils::degToRad(robotPose.theta)) + ldr->relSensorPos.y * cos(utils::degToRad(robotPose.theta));
@@ -63,24 +87,55 @@ bool lidarLocalizer::isLidarInvalid(lidar* ldr, Pose2d robotPose, int wall){
     /*--------------------------------------*/
     /* Check both forms of lidar invalidity */
     /*--------------------------------------*/
-    return doesLidarHitPerpWall(lidarLine, wall) || isRayBlockedByObstacles(lidarLine, robotPose);
+    // printf("====\n");
+    bool perp = doesLidarHitPerpWall(lidarLine, wall);
+    bool blocked = isRayBlockedByObstacles(lidarLine, robotPose, dirX, dirY);
+    // if(debugEnabled){
+    //     printf("LidarAngle: %.1f m: %.1f sx: %.2f sy: %.2f wall: %d perp: %d blocked: %d\n", lidarAngle, m, sx, sy, wall, perp, blocked);
+    // }
+    return perp || blocked;
 }
 
 Pose2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
+    // printf("======\n");
     //determine which walls we're measuring against
-    bool xWall = odomPose.x > 72.0f; //true
-    bool yWall = odomPose.y > 72.0f; //false
+    const float odomX = odomPose.x;
+    const float odomY = odomPose.y;
+    const bool xWall = odomX > 72.0f;
+    const bool yWall = odomY > 72.0f;
     /*--------------------------------------*/
     /*    Figure out which lidars to use    */
     /*--------------------------------------*/
-    float headingDeg = odomPose.theta;
+    // normalize heading to [0,360) to make bucket calculations stable during rapid rotation
+    const float headingDeg = utils::wrapAngle360(odomPose.theta);
     //Use bucket method to determine which lidar is facing which wall
-    int direction = (int) floor((headingDeg+45)/90)%4;
-    lidar lidars[4] = {*frontLidar, *rightLidar, *backLidar, *leftLidar};
+    const int direction = (int) floor((headingDeg+45)/90)%4;
+    const lidar lidars[4] = {*frontLidar, *rightLidar, *backLidar, *leftLidar};
     lidar xlidar = lidars[xWall ? direction : (direction + 2) % 4];
-    lidar ylidar = lidars[yWall ? (direction + 1) % 4 : (direction + 3) % 4];
+    lidar ylidar = lidars[yWall ? (direction + 3) % 4 : (direction + 1) % 4];
     //check if either lidar is invalid, if so, return (0, 0, 0)
-    if(isLidarInvalid(&xlidar, odomPose, xWall ? 2 : 0) || isLidarInvalid(&ylidar, odomPose, yWall ? 3 : 1)){
+    // Compute which wall each lidar is actually hitting based on its global angle
+    const float xLidarGlobalAngle = utils::wrapAngle360(headingDeg + xlidar.relSensorPos.theta);
+    const float yLidarGlobalAngle = utils::wrapAngle360(headingDeg + ylidar.relSensorPos.theta);
+    
+    // Map angle to wall index: 0°->2(right), 90°->3(top), 180°->0(left), 270°->1(bottom)
+    // Normalize angle to 0-360 and bucket into 90° increments
+    const int xAngleBucket = ((int)floor((xLidarGlobalAngle + 45.0f) / 90.0f)) % 4;
+    const int yAngleBucket = ((int)floor((yLidarGlobalAngle + 45.0f) / 90.0f)) % 4;
+    // Mapping: bucket 0->2, 1->3, 2->0, 3->1
+    const int wallMap[4] = {2, 3, 0, 1};
+    const int xWallIdx = wallMap[xAngleBucket];
+    const int yWallIdx = wallMap[yAngleBucket];
+    
+    const bool xLidarInvalid = isLidarInvalid(&xlidar, odomPose, xWallIdx);
+    const bool yLidarInvalid = isLidarInvalid(&ylidar, odomPose, yWallIdx);
+    // if(debugEnabled){
+    //     printf("Heading: %.1f, Direction: %d, xWall: %d, yWall: %d\n", headingDeg, direction, xWall, yWall);
+    //     printf("X Lidar relTheta: %.1f, Y Lidar relTheta: %.1f\n", xlidar.relSensorPos.theta, ylidar.relSensorPos.theta);
+    //     printf("X Lidar Invalid: %d, Y Lidar Invalid: %d\n", xLidarInvalid, yLidarInvalid);
+    //     printf("X Measured: %.1f, Y Measured: %.1f\n", xlidar.sensor->objectDistance(vex::inches), ylidar.sensor->objectDistance(vex::inches));
+    // }
+    if(xLidarInvalid || yLidarInvalid){
         return Pose2d(0, 0, 0);
     }
     /*--------------------------------------*/
@@ -88,37 +143,85 @@ Pose2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
     /*  (without using sx/sy or odom X/Y)  */
     /*--------------------------------------*/
     //get heading in radians for trig functions
-    float headingRad = utils::degToRad(headingDeg);
+    const float headingRad = utils::degToRad(headingDeg);
     // X-facing lidar calculations
-    float relThetaX_rad = utils::degToRad(xlidar.relSensorPos.theta);
-    float xMeasured = xlidar.sensor->objectDistance(vex::inches);
-    float xXComponent = cos(relThetaX_rad)*xMeasured+xlidar.relSensorPos.x;
-    float yXComponent = sin(relThetaX_rad)*xMeasured+xlidar.relSensorPos.y;
-    float xWallDist = xXComponent * cos(headingRad)-yXComponent * sin(headingRad);
-    float estimatedX = (xWall ? 144.0f-xWallDist : 0.0f + xWallDist);
+    const float relThetaX = xlidar.relSensorPos.theta;
+    const float relThetaX_rad = utils::degToRad(relThetaX);
+    const float xMeasured = xlidar.sensor->objectDistance(vex::inches);
+    const float xOffset = (xlidar.relSensorPos.y * cos(headingRad)) + (xlidar.relSensorPos.x * sin(headingRad));
+    float xRotated = relThetaX+headingDeg;
+    while(xRotated < -45) xRotated += 90;
+    while(xRotated > 45) xRotated -= 90;
+    const float xComponent = cos(utils::degToRad(xRotated)) * (xMeasured - xOffset);
+    const float estimatedX = (xWall ? 144.0f-xComponent : 0.0f + xComponent);
+    // if(debugEnabled){
+    //     printf("[X] relThetaX: %.1f deg, xMeasured: %.2f, xXComp: %.2f, yXComp: %.2f, xWallDist: %.2f, estX: %.2f\n",
+    //         xlidar.relSensorPos.theta, xMeasured, xXComponent, yXComponent, xWallDist, estimatedX);
+    // }
+    
     // Y-facing lidar calculations
-    float relThetaY_rad = utils::degToRad(ylidar.relSensorPos.theta);
-    float yMeasured = ylidar.sensor->objectDistance(vex::inches);
-    float xYComponent = cos(relThetaY_rad)*yMeasured+ylidar.relSensorPos.x;
-    float yYComponent = sin(relThetaY_rad)*yMeasured+ylidar.relSensorPos.y;
-    float yWallDist = yYComponent * cos(headingRad) - xYComponent * sin(headingRad);
-    float estimatedY = (yWall ? 144.0f-yWallDist : 0.0f + yWallDist);
+    const float relThetaY = ylidar.relSensorPos.theta;
+    const float relThetaY_rad = utils::degToRad(relThetaY);
+    const float yMeasured = ylidar.sensor->objectDistance(vex::inches);
+    const float yOffset = (ylidar.relSensorPos.y * cos(headingRad)) + (ylidar.relSensorPos.x * sin(headingRad));
+    float yRotated = relThetaY+headingDeg;
+    while(yRotated < -45) yRotated += 90;
+    while(yRotated > 45) yRotated -= 90;
+    const float yComponent = cos(utils::degToRad(yRotated)) * (yMeasured - yOffset);
+    const float estimatedY = (yWall ? 144.0f - yComponent : 0.0f + yComponent);
+    // if(debugEnabled){
+    //     printf("[Y] relThetaY: %.1f deg, yMeasured: %.2f, yOffset: %.2f, yRotated: %.2f, yComponent: %.2f, estY: %.2f\n",
+    //         ylidar.relSensorPos.theta, yMeasured, yOffset, yRotated, yComponent, estimatedY);
+    // }
+    // if(debugEnabled){
+    //     printf("xWallDist: %.1f, estimatedX: %.1f\n", xWallDist, estimatedX);
+    //     printf("yWallDist: %.1f, estimatedY: %.1f\n", yWallDist, estimatedY);
+    // }
 
-    float errorThreshIn = (utils::mmToInches(200.0f));
+    //Define bounds for clamping based on error threshold
+    const float errorThreshIn = (utils::mmToInches(200.0f));
+    float minXPos, maxXPos, minYPos, maxYPos;
     //X axis bounds
-    float xMin = estimatedX - ((xMeasured > errorThreshIn) ? xMeasured * 0.05f * fabs(cos(headingRad + relThetaX_rad)) : utils::mmToInches(15.0f) * fabs(cos(headingRad + relThetaX_rad)));
-    float xMax = estimatedX + ((xMeasured > errorThreshIn) ? xMeasured * 0.05f * fabs(cos(headingRad + relThetaX_rad)) : utils::mmToInches(15.0f) * fabs(cos(headingRad + relThetaX_rad)));
+    if(xMeasured>errorThreshIn){
+        minXPos = estimatedX*0.95f;
+        maxXPos = estimatedX*1.05f;
+    }
+    else{
+        minXPos = estimatedX - 15.0f;
+        maxXPos = estimatedX + 15.0f;
+    }
     //Y axis bounds
-    float yMin = estimatedY - ((yMeasured > errorThreshIn) ? yMeasured * 0.05f * fabs(sin(headingRad + relThetaY_rad)) : utils::mmToInches(15.0f) * fabs(sin(headingRad + relThetaY_rad)));
-    float yMax = estimatedY + ((yMeasured > errorThreshIn) ? yMeasured * 0.05f * fabs(sin(headingRad + relThetaY_rad)) : utils::mmToInches(15.0f) * fabs(sin(headingRad + relThetaY_rad)));
+    if(yMeasured>errorThreshIn){
+        minYPos = estimatedY*0.95f;
+        maxYPos = estimatedY*1.05f;
+    }
+    else{
+        minYPos = estimatedY - 15.0f;
+        maxYPos = estimatedY + 15.0f;
+    }
+    //clamp estimated positions
+    float clampedEstimatedX;
+    float clampedEstimatedY;
+    if(odomX < minXPos)      clampedEstimatedX = minXPos;
+    else if(odomX > maxXPos) clampedEstimatedX = maxXPos;
+    else                      clampedEstimatedX = odomX;
+    if(odomY < minYPos)      clampedEstimatedY = minYPos;
+    else if(odomY > maxYPos) clampedEstimatedY = maxYPos;
+    else                      clampedEstimatedY = odomY;
+    
+    // if(debugEnabled){
+    //     printf("Threshold: %.2f inches\n", errorThreshIn);
+    //     printf("X Measured: %.2f, Y Measured: %.2f\n", xMeasured, yMeasured);
+    //     printf("X Bounds: [%.2f, %.2f], Y Bounds: [%.2f, %.2f]\n", minXPos, maxXPos, minYPos, maxYPos);
+    //     printf("Clamped Estimated X: %.2f, Clamped Estimated Y: %.2f\n", clampedEstimatedX, clampedEstimatedY);
+    //     printf("Odom X: %.2f, Odom Y: %.2f\n", odomX, odomY);
+    // }
 
-    // Clamp the estimated positions within their error bounds
-    float clampedX = utils::clamp(odomPose.x, xMin, xMax);
-    float clampedY = utils::clamp(odomPose.y, yMin, yMax);
-
+    // if(debugEnabled){
+    //     printf("Delta X: %.2f, Delta Y: %.2f\n", clampedEstimatedX - odomPose.x, clampedEstimatedY - odomPose.y);
+    // }
     // Return deltas (corrections) using clamped estimates
-    return Pose2d(clampedX - odomPose.x,
-                  clampedY - odomPose.y,
+    return Pose2d(clampedEstimatedX - odomPose.x,
+                  clampedEstimatedY - odomPose.y,
                   0);
-
 }

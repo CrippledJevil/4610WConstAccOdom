@@ -33,7 +33,7 @@ class lidarLocalizer{
         float fieldMaxIn;    // field maximum coordinate (in)
         bool debugEnabled;    // when true, print debug information each cycle
         lidarLocalizer(lidar* fl, lidar* bl, lidar* ll, lidar* rl, vex::inertial* i, Point2d obsACenter, float obsARadius, Point2d obsBCenter, float obsBRadius,
-            float perpWallTolIn_ = 3.0f, float distThreshMm_ = 200.0f, float absErrMm_ = 15.0f, float fieldMaxIn_ = 144.0f, bool debugEnabled_ = false) :
+            float perpWallTolIn_ = 3.0f, float distThreshMm_ = 200.0f, float absErrMm_ = 15.0f, float fieldMaxIn_ = 144.0f) :
             frontLidar(fl),
             backLidar(bl),
             leftLidar(ll),
@@ -45,11 +45,11 @@ class lidarLocalizer{
             distThreshIn(distThreshMm_ * 0.0393700787f),
             absErrIn(absErrMm_ * 0.0393700787f),
             fieldMaxIn(fieldMaxIn_),
-            debugEnabled(debugEnabled_)
+            debugEnabled(true)
             {};
         bool isLidarInvalid(lidar* ldr, Pose2d robotPose, int wall);
         bool doesLidarHitPerpWall(Pose2d line, int wall);
-        // check whether a lidar ray from (sx,sy) to (mx,my) passes through any mirrored obstacle
-        bool isRayBlockedByObstacles(Pose2d line, Pose2d robotPose);
+        // check whether a lidar ray from (sx,sy) along direction (dirX,dirY) passes through any mirrored obstacle
+        bool isRayBlockedByObstacles(Pose2d line, Pose2d robotPose, float dirX, float dirY);
         Pose2d getLidarDeltas(Pose2d odomPose);
 };

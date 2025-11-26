@@ -13,7 +13,8 @@ class drive{
         float driveDeadzone;
         float turnDeadzone;
         vex::thread driveLoop;
-        void startDriveControl();
+        void startDriveControlTank();
+        void startDriveControlSplit();
         drive(vex::motor_group* l, vex::motor_group* r, vex::controller* c, float ds, float ts, float dd, float td) :
             leftDrive(l),
             rightDrive(r),
@@ -24,5 +25,6 @@ class drive{
             turnDeadzone(td)
         {};
     private:
-        static void driveLoopCode(void* params);
+        static void driveLoopCodeTank(void* params);
+        static void driveLoopCodeSplit(void* params);
 };

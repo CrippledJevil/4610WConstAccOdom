@@ -1,4 +1,21 @@
 #include "autons/motionControllers/PIDs.h"
+
+namespace PIDs{
+    float kP;
+    float kI;
+    float kD;
+    float tkP;
+    float tkI;
+    float tkD;
+    float precision;
+    float tprecision;
+    float timeout;
+    vex::motor_group* leftDrive;
+    vex::motor_group* rightDrive;
+    vex::inertial* imu;
+    localizer* Localizer;
+}
+
 //FIX WRONGWAY CALC
 void init(float kp, float ki, float kd, float tkp, float tki, float tkd, vex::motor_group* left, vex::motor_group* right, vex::inertial* inertialSensor, localizer* loc){
     PIDs::kP = kp;

@@ -54,3 +54,7 @@ float utils::mmToInches(float mm){
 float utils::inchesToMm(float inches){
     return inches * 25.4f;
 }
+
+float utils::evilahhericlerp(float a, float b, float t){
+    return a + (b-a) * t;
+}

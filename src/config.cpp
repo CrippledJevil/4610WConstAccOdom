@@ -112,9 +112,10 @@ intakeMgr IntakeManager = intakeMgr(
 /*---------------------------------*/ 
 
 pistonToggle LiftToggle = pistonToggle(&lift, &Controller.ButtonY);
-pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonLeft);
+pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonRight);
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
 pistonToggle ColorSortFlapToggle = pistonToggle(&colorSortFlap, &Controller.ButtonX, true);
+pistonToggle RakeToggle = pistonToggle(&rake, &Controller.ButtonDown);
 
 /*---------------------------------*/
 /*            Odom Pods            */
@@ -135,25 +136,26 @@ odom Odometry = odom(&verticalPod, &horizontalPod, &imu);
 
 lidar frontL = lidar(&frontDistance, 5.125f, 3.125f, 0.0f);
 lidar leftL = lidar(&leftDistance, -3.25f, 2.875f, 90.0f);
-lidar backL = lidar(&backDistance, 5.375f, -4.5f, 180.0f);
+lidar backL = lidar(&backDistance, -5.375f, -4.5f, 180.0f);
 lidar rightL = lidar(&rightDistance, 0.875f, -4.375f, 270.0f);
 
 /*---------------------------------*/
 /*      Lidar Localizer Object     */
 /*---------------------------------*/ 
 
-lidarLocalizer LidarLocalizer = lidarLocalizer(&frontL, &leftL, &backL, &rightL, &imu, 
+lidarLocalizer LidarLocalizer = lidarLocalizer(&frontL, &backL, &leftL, &rightL, &imu, 
     //Obstacles Point2d(centerX, centerY), radius
     //Matchloader
-    Point2d(24.0f, 3.0f), 5.0f, 
+    Point2d(23.0f, 2.5f), 4.5f, 
     //long goal riser
-    Point2d(24.0f, 48.0f), 8.0f);
+    Point2d(23.0f, 47.5f), 4.5f
+);
 
 /*---------------------------------*/
 /*        Localizer Object         */
 /*---------------------------------*/
 
-localizer Localizer = localizer(Odometry, LidarLocalizer);
+localizer Localizer = localizer(Odometry, LidarLocalizer, &imu, 5.0f);
 
 /*---------------------------------*/
 /*         Auton Selector          */

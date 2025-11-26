@@ -1,6 +1,6 @@
 #include "subsystems/drive.h"
 
-void drive::driveLoopCode(void* params){
+void drive::driveLoopCodeSplit(void* params){
     drive* Drive = static_cast<drive*>(params);
     float throttle, turn, axis1Value, axis3Value;
     while(true){
@@ -14,6 +14,24 @@ void drive::driveLoopCode(void* params){
     }
 }
 
-void drive::startDriveControl(){
-    driveLoop = vex::thread(driveLoopCode, this);
+void drive::driveLoopCodeTank(void* params){
+    drive* Drive = static_cast<drive*>(params);
+    float leftSpeed, rightSpeed, leftAxisValue, rightAxisValue;
+    while(true){
+        leftAxisValue = Drive->Controller->Axis3.value();
+        rightAxisValue = Drive->Controller->Axis2.value();
+        leftSpeed = std::fabs(leftAxisValue) < Drive->driveDeadzone ? 0 : leftAxisValue*Drive->driveSpeed;
+        rightSpeed = std::fabs(rightAxisValue) < Drive->driveDeadzone ? 0 : rightAxisValue*Drive->driveSpeed;
+        Drive->leftDrive->spin(vex::fwd, utils::toVolt(leftSpeed), vex::volt);
+        Drive->rightDrive->spin(vex::fwd, utils::toVolt(rightSpeed), vex::volt);
+        vex::this_thread::sleep_for(5);
+    }
+}
+
+void drive::startDriveControlTank(){
+    driveLoop = vex::thread(driveLoopCodeTank, this);
+}
+
+void drive::startDriveControlSplit(){
+    driveLoop = vex::thread(driveLoopCodeSplit, this);
 }

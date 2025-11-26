@@ -59,6 +59,7 @@ float adaptiveQuadrature::evaluateSin(float eps, float t1, float t2, int level) 
 void odom::setPos(Pose2d Pos){
     currentPosMutex.lock();
     currentPos = Pos;
+    inertial->setHeading(Pos.theta, vex::degrees);
     currentPosMutex.unlock();
 }
 
@@ -94,8 +95,8 @@ void odom::update(void* params){
         float deltaHeading = utils::degToRad(std::round((utils::wrapAngle180(imuHeading - currPose.theta))*100)/100);
         // float deltaHeading = 0;
         //Calculate the X and Y movement relative to the robot
-        float relDeltaX = deltaH + (deltaHeading * This->horizontalPod->offset);
-        float relDeltaY = deltaV + (deltaHeading * This->verticalPod->offset);
+        float relDeltaX = deltaV + (deltaHeading * This->verticalPod->offset);
+        float relDeltaY = deltaH + (deltaHeading * This->horizontalPod->offset);
         //Create a Pose2d representing the relative change in position
         Pose2d relDelta = Pose2d(relDeltaX, relDeltaY, deltaHeading);
         

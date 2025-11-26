@@ -12,10 +12,15 @@ class localizer{
         lidarLocalizer lidarLocal;
         odom odomLocal;
         vex::thread* trackingThread;
-        localizer(odom Odom, lidarLocalizer LidarLocal) :
+        vex::inertial* imu;
+        float prevHeading;
+        float maxAngularVel;
+        localizer(odom Odom, lidarLocalizer LidarLocal, vex::inertial* Inertial, float MaxAngularVel) :
             Pos(0,0,0),
             lidarLocal(LidarLocal),
-            odomLocal(Odom)
+            odomLocal(Odom),
+            imu(Inertial),
+            maxAngularVel(MaxAngularVel)
             {};
         void startTracking();
         static void trackingTask(void* params);

@@ -68,6 +68,5 @@ class intakeMgr{
             colorSortPiston(colorSortPiston)
             {
                 intakeSpin = new vex::thread(intakeSpinner, this);
-                colorSortThread = new vex::thread(colorSortTask, this);
             };
 };
