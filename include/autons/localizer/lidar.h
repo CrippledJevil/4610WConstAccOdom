@@ -51,5 +51,5 @@ class lidarLocalizer{
         bool doesLidarHitPerpWall(Pose2d line, int wall);
         // check whether a lidar ray from (sx,sy) along direction (dirX,dirY) passes through any mirrored obstacle
         bool isRayBlockedByObstacles(Pose2d line, Pose2d robotPose, float dirX, float dirY);
-        Pose2d getLidarDeltas(Pose2d odomPose);
+        Point2d getLidarDeltas(Pose2d odomPose);
 };

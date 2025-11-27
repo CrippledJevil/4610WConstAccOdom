@@ -21,6 +21,9 @@ struct Point2d{
     Point2d operator-(const Point2d& other) const {
         return Point2d(x - other.x, y - other.y);
     }
+    bool operator==(const Point2d& other) const {
+        return (x == other.x) && (y == other.y);
+    }
 };
 
 struct Pose2d{

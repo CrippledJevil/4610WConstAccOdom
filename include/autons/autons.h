@@ -1,7 +1,13 @@
 #pragma once
+#include "utils.h"
+#include "autons/motionControllers/PIDs.h"
+#include "devices.h"
 #include "vex.h"
+#include <iostream>
 
 extern void LeftSide72(bool teamColor);
 extern void RightSide72(bool teamColor);
 extern void Solo339(bool teamColor);
 extern void Skills(bool teamColor);
+extern void drivePIDTuning();
+extern void turnPIDTuning();

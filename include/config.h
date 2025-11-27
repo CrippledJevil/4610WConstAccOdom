@@ -8,6 +8,7 @@
 #include "autons/localizer/localizer.h"
 #include "autons/autonSelector.h"
 #include "autons/autons.h"
+#include "autons/motionControllers/PIDs.h"
 #include "vex.h"
 #include "devices.h"
 
@@ -25,3 +26,14 @@ extern autonSelector AutonSelector;
 
 extern odom Odometry;
 extern localizer Localizer;
+
+extern float driveKP;
+extern float driveKI;
+extern float driveKD;
+
+extern float turnKP;
+extern float turnKI;
+extern float turnKD;
+
+extern float precision;
+extern float tPrecision;

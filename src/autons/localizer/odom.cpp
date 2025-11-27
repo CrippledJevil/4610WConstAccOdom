@@ -63,6 +63,13 @@ void odom::setPos(Pose2d Pos){
     currentPosMutex.unlock();
 }
 
+void odom::addPointDelta(Point2d delta){
+    currentPosMutex.lock();
+    currentPos.x += delta.x;
+    currentPos.y += delta.y;
+    currentPosMutex.unlock();
+}
+
 Pose2d odom::getPos(){
     return currentPos;
 }

@@ -1,4 +1,6 @@
 #include "../include/config.h"
+// Initialize motion controllers
+#include "autons/motionControllers/PIDs.h"
 
 /*---------------------------------*/
 /*       Drivetrain Control        */
@@ -121,8 +123,8 @@ pistonToggle RakeToggle = pistonToggle(&rake, &Controller.ButtonDown);
 /*            Odom Pods            */
 /*---------------------------------*/ 
 
-odomPod verticalPod = odomPod(&vertical, 2, -1.5);
-odomPod horizontalPod = odomPod(&horizontal, 2, 4.5);
+odomPod verticalPod = odomPod(&vertical, 2, -0.25);
+odomPod horizontalPod = odomPod(&horizontal, 2.75, -2.875);
 
 /*---------------------------------*/
 /*         Odometry Object         */
@@ -148,7 +150,7 @@ lidarLocalizer LidarLocalizer = lidarLocalizer(&frontL, &backL, &leftL, &rightL,
     //Matchloader
     Point2d(23.0f, 2.5f), 4.5f, 
     //long goal riser
-    Point2d(23.0f, 47.5f), 4.5f
+    Point2d(23.0f, 47.5f), 7.5f
 );
 
 /*---------------------------------*/
@@ -176,6 +178,20 @@ void (*autonFunctions[])(bool) = {
 
 autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions, 4);
 
+
+/*---------------------------------*/
+/*           PID Values            */
+/*---------------------------------*/
+float driveKP = 1.0f;
+float driveKI = 0.005f;
+float driveKD = 4.5f;
+
+float turnKP = 0.2f;
+float turnKI = 0.006f;
+float turnKD = 1.7f;
+
+float precision = 1.0f; //inches
+float tPrecision = 2.5f; //in degrees
 /*---------------------------------*/
 /*           END OF FILE           */
 /*---------------------------------*/

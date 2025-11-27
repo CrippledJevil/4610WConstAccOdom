@@ -7,20 +7,20 @@
 class localizer{
     public:
         Pose2d Pos;
-        Pose2d getPos();
+        vex::mutex PosMutex;
+        Pose2d getPose();
         void setPos(Pose2d newPos);
         lidarLocalizer lidarLocal;
         odom odomLocal;
         vex::thread* trackingThread;
         vex::inertial* imu;
-        float prevHeading;
-        float maxAngularVel;
-        localizer(odom Odom, lidarLocalizer LidarLocal, vex::inertial* Inertial, float MaxAngularVel) :
+        float maxRotation;
+        localizer(odom Odom, lidarLocalizer LidarLocal, vex::inertial* Inertial, float maxRot) :
             Pos(0,0,0),
             lidarLocal(LidarLocal),
             odomLocal(Odom),
             imu(Inertial),
-            maxAngularVel(MaxAngularVel)
+            maxRotation(maxRot)
             {};
         void startTracking();
         static void trackingTask(void* params);

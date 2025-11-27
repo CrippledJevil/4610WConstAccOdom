@@ -1,5 +1,6 @@
 #include "autons/motionControllers/PIDs.h"
 
+namespace PIDs {
 Point2d calcLookAheadPoint(Pose2d currentPos, std::vector<Point2d> path, float lookahead){
     return {0, 0};
 }
@@ -37,7 +38,7 @@ void purePursuit(std::vector<Point2d> path, float minSpeed, float maxSpeed, floa
     float lookahead = 0.0f;
     while(true){
         // Grab position data and calculate errors
-        currentPos = PIDs::Localizer->getPos();
+        currentPos = PIDs::Localizer->getPose();
         lookahead = calcLookAheadDistance(currentPos, path, driveOut);
         pos = calcLookAheadPoint(currentPos, path, lookahead);
         distance = utils::distanceBetweenPoints(Point2d(currentPos.x, currentPos.y), pos);
@@ -81,4 +82,5 @@ void purePursuit(std::vector<Point2d> path, float minSpeed, float maxSpeed, floa
         PIDs::leftDrive->stop();
         PIDs::rightDrive->stop();
     }
+}
 }

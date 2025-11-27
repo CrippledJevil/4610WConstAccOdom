@@ -66,7 +66,7 @@ void autonSelector::runSelector() {
                     drawButton((autonChoice % 4) * (100 + gap) + gap, floor(autonChoice / 4) * (100 + gap) + gap, autonChoice < autonCount ? autonLabels[autonChoice] : (char *)" ", false);
                     autonChoice = i;
                     drawButton(bx, by, i < autonCount ? autonLabels[i] : (char *)" ", true);
-                    std::cout << "Selected Auton: " << autonLabels[autonChoice] << std::endl;
+                    // std::cout << "Selected Auton: " << autonLabels[autonChoice] << std::endl;
                     buttonFound = true;
                     break;
                 }
@@ -82,7 +82,7 @@ void autonSelector::runSelector() {
                         float x = (i % 4) * (100 + gap) + gap;
                         float y = floor(i / 4) * (100 + gap) + gap;
                         drawButton(x, y, i < autonCount ? autonLabels[i] : (char *)" ", i == autonChoice);
-                        std::cout << "Color: " << (teamColor ? "red" : "blue") << std::endl;
+                        // std::cout << "Color: " << (teamColor ? "red" : "blue") << std::endl;
                     }    drawButton((7 % 4) * (100 + gap) + gap, floor(7 / 4) * (100 + gap) + gap, (teamColor ? "Blue" : "Red"));
                 drawButton((7 % 4) * (100 + gap) + gap, floor(7 / 4) * (100 + gap) + gap, (teamColor ? "Blue" : "Red"));
                 }

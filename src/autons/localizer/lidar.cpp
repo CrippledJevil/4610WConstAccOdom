@@ -53,7 +53,7 @@ bool lidarLocalizer::isRayBlockedByObstacles(Pose2d line, Pose2d robotPose, floa
         }
         // b isnt needed in 2nd term since b=1
         float dist = fabs(a*cx + cy + c)/sqrt(a*a + b*b);
-        // if(debugEnabled){
+        // if(debugEnabled&&i==1){
         //     printf("sensorX: %.2f sensorY: %.2f\n", line.x, line.y);
         //     printf("a:%.2f , b:%.2f, c:%.2f\n", a, b, c);
         //     printf("Center(%.2f, %.2f) Radius: %.2f DistToRay: %.2f\n", cx, cy, obs.radius, dist);
@@ -96,7 +96,7 @@ bool lidarLocalizer::isLidarInvalid(lidar* ldr, Pose2d robotPose, int wall){
     return perp || blocked;
 }
 
-Pose2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
+Point2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
     // printf("======\n");
     //determine which walls we're measuring against
     const float odomX = odomPose.x;
@@ -129,11 +129,11 @@ Pose2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
     
     const bool xLidarInvalid = isLidarInvalid(&xlidar, odomPose, xWallIdx);
     const bool yLidarInvalid = isLidarInvalid(&ylidar, odomPose, yWallIdx);
-    // if(debugEnabled){
-    //     printf("Heading: %.1f, Direction: %d, xWall: %d, yWall: %d\n", headingDeg, direction, xWall, yWall);
-    //     printf("X Lidar relTheta: %.1f, Y Lidar relTheta: %.1f\n", xlidar.relSensorPos.theta, ylidar.relSensorPos.theta);
-    //     printf("X Lidar Invalid: %d, Y Lidar Invalid: %d\n", xLidarInvalid, yLidarInvalid);
-    //     printf("X Measured: %.1f, Y Measured: %.1f\n", xlidar.sensor->objectDistance(vex::inches), ylidar.sensor->objectDistance(vex::inches));
+    // if(debugEnabled&&!xLidarInvalid){
+    //     printf("Heading: %.1f, Direction: %d, xWall: %d\n", headingDeg, direction, xWall);
+    //     printf("X Lidar relTheta: %.1f\n", xlidar.relSensorPos.theta);
+    //     printf("X Lidar Invalid: %d\n", xLidarInvalid);
+    //     printf("X Measured: %.1f\n", xlidar.sensor->objectDistance(vex::inches));
     // }
     if(xLidarInvalid || yLidarInvalid){
         return Pose2d(0, 0, 0);
@@ -148,6 +148,7 @@ Pose2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
     const float relThetaX = xlidar.relSensorPos.theta;
     const float relThetaX_rad = utils::degToRad(relThetaX);
     const float xMeasured = xlidar.sensor->objectDistance(vex::inches);
+    if(xMeasured>=393) return Pose2d(0,0,0); //common invalid reading
     const float xOffset = (xlidar.relSensorPos.y * cos(headingRad)) + (xlidar.relSensorPos.x * sin(headingRad));
     float xRotated = relThetaX+headingDeg;
     while(xRotated < -45) xRotated += 90;
@@ -163,6 +164,7 @@ Pose2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
     const float relThetaY = ylidar.relSensorPos.theta;
     const float relThetaY_rad = utils::degToRad(relThetaY);
     const float yMeasured = ylidar.sensor->objectDistance(vex::inches);
+    if(yMeasured>=393) return Pose2d(0,0,0); //common invalid reading
     const float yOffset = (ylidar.relSensorPos.y * cos(headingRad)) + (ylidar.relSensorPos.x * sin(headingRad));
     float yRotated = relThetaY+headingDeg;
     while(yRotated < -45) yRotated += 90;
@@ -187,8 +189,8 @@ Pose2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
         maxXPos = estimatedX*1.05f;
     }
     else{
-        minXPos = estimatedX - 15.0f;
-        maxXPos = estimatedX + 15.0f;
+        minXPos = estimatedX - 0.6f;
+        maxXPos = estimatedX + 0.6f;
     }
     //Y axis bounds
     if(yMeasured>errorThreshIn){
@@ -196,8 +198,8 @@ Pose2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
         maxYPos = estimatedY*1.05f;
     }
     else{
-        minYPos = estimatedY - 15.0f;
-        maxYPos = estimatedY + 15.0f;
+        minYPos = estimatedY - 0.6f;
+        maxYPos = estimatedY + 0.6f;
     }
     //clamp estimated positions
     float clampedEstimatedX;
@@ -209,19 +211,41 @@ Pose2d lidarLocalizer::getLidarDeltas(Pose2d odomPose){
     else if(odomY > maxYPos) clampedEstimatedY = maxYPos;
     else                      clampedEstimatedY = odomY;
     
+//     if(debugEnabled){
+//         if(estimatedX < 0.0f || estimatedX > 144.0f ||
+//            estimatedY < 0.0f || estimatedY > 144.0f){
+//         printf("Threshold: %.2f inches\n", errorThreshIn);
+//         printf("X Measured: %.2f, Y Measured: %.2f\n", xMeasured, yMeasured);
+//         printf("X Bounds: [%.2f, %.2f], Y Bounds: [%.2f, %.2f]\n", minXPos, maxXPos, minYPos, maxYPos);
+//         printf("Clamped Estimated X: %.2f, Clamped Estimated Y: %.2f\n", clampedEstimatedX, clampedEstimatedY);
+//         printf("Odom X: %.2f, Odom Y: %.2f\n", odomX, odomY);
+//     }
+// }
     // if(debugEnabled){
-    //     printf("Threshold: %.2f inches\n", errorThreshIn);
-    //     printf("X Measured: %.2f, Y Measured: %.2f\n", xMeasured, yMeasured);
-    //     printf("X Bounds: [%.2f, %.2f], Y Bounds: [%.2f, %.2f]\n", minXPos, maxXPos, minYPos, maxYPos);
-    //     printf("Clamped Estimated X: %.2f, Clamped Estimated Y: %.2f\n", clampedEstimatedX, clampedEstimatedY);
-    //     printf("Odom X: %.2f, Odom Y: %.2f\n", odomX, odomY);
+    //     if(estimatedX-odomX<-10){
+    //         printf("estimatedX: %.2f, odomX: %.2f\n", estimatedX, odomX);
+    //         printf("xWall: %d\n", xWall);
+    //         printf("Lidar Angle: %.2f\n", xLidarGlobalAngle);
+    //         printf("X Measured: %.2f\n", xMeasured);
+    //         printf("X Bounds: [%.2f, %.2f]\n", minXPos, maxXPos);
+    //     }
     // }
-
     // if(debugEnabled){
     //     printf("Delta X: %.2f, Delta Y: %.2f\n", clampedEstimatedX - odomPose.x, clampedEstimatedY - odomPose.y);
     // }
     // Return deltas (corrections) using clamped estimates
-    return Pose2d(clampedEstimatedX - odomPose.x,
-                  clampedEstimatedY - odomPose.y,
-                  0);
+    // if(debugEnabled){
+    //     if(clampedEstimatedX<0.0f || clampedEstimatedX>144.0f ||
+    //        clampedEstimatedY<0.0f || clampedEstimatedY>144.0f){
+    //         printf("WARNING: Clamped Estimated Position Out of Bounds! X: %.2f, Y: %.2f\n", clampedEstimatedX, clampedEstimatedY);
+    //         printf("odomX: %.2f, odomY: %.2f\n, odomT: %.2f\n", odomPose.x, odomPose.y, odomPose.theta);
+    //         printf("X Measured: %.2f, Y Measured: %.2f\n", xMeasured, yMeasured);
+    //         printf("X Bounds: [%.2f, %.2f], Y Bounds: [%.2f, %.2f]\n", minXPos, maxXPos, minYPos, maxYPos);
+    //         printf("EstimatedX: %.2f, EstimatedY: %.2f\n", estimatedX, estimatedY);
+    //         printf("xWall: %d, yWall: %d\n", xWall, yWall);
+    //         printf("Lidar Angles: X: %.2f, Y: %.2f\n", xLidarGlobalAngle, yLidarGlobalAngle);
+    //     }
+    // }
+    return Point2d(clampedEstimatedX - odomPose.x,
+                  clampedEstimatedY - odomPose.y);
 }
