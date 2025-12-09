@@ -22,6 +22,13 @@ class localizer{
             imu(Inertial),
             maxRotation(maxRot)
             {};
+        ~localizer() {
+            if (trackingThread != nullptr) {
+                trackingThread->join();
+                delete trackingThread;
+                trackingThread = nullptr;
+            }
+        };
         void startTracking();
         static void trackingTask(void* params);
 };

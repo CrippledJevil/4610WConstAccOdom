@@ -23,19 +23,19 @@ intakeSetting Intake(
         {motorVal(100.0f, topStage)}
     },
     {
-        {pneumaticVal(true, hood)}
+        {pneumaticVal(false, hood)}
     },
     &Controller.ButtonR1
 );
 
 intakeSetting Outtake(
     {
-        {motorVal(-40.0f, bottomStage600)},
+        {motorVal(-100.0f, bottomStage600)},
         {motorVal(-100.0f, bottomStage)},
         {motorVal(-100.0f, topStage)}
     },
     {
-        {pneumaticVal(true, hood)}
+        {pneumaticVal(false, hood)}
     },
     &Controller.ButtonL2
 );
@@ -47,7 +47,7 @@ intakeSetting Scoring(
         {motorVal(100.0f, topStage)}
     },
     {
-        {pneumaticVal(false, hood)},
+        {pneumaticVal(true, hood)},
     },
     &Controller.ButtonR2
 );
@@ -59,19 +59,19 @@ intakeSetting Midscoring(
         {motorVal(10.0f, topStage)}
     },
     {
-        {pneumaticVal(false, hood)},
+        {pneumaticVal(true, hood)},
     },
     &Controller.ButtonR2
 );
 
 intakeSetting Colorsort(
     {
-        {motorVal(35.0f, bottomStage600)},
+        {motorVal(75.0f, bottomStage600)},
         {motorVal(100.0f, bottomStage)},
         {motorVal(100.0f, topStage)}
     },
     {
-        {pneumaticVal(true, hood)}
+        {pneumaticVal(false, hood)}
     },
     &Controller.ButtonL1
 );
@@ -85,6 +85,30 @@ intakeSetting Stop(
     {
     },
     &Controller.ButtonA
+);
+
+intakeSetting intakeBottom(
+    {
+        {motorVal(100.0f, bottomStage600)},
+        {motorVal(0.0f, bottomStage)},
+        {motorVal(0.0f, topStage)}
+    },
+    {
+        {pneumaticVal(false, hood)}
+    },
+    nullptr
+);
+
+intakeSetting outtakeBottom(
+    {
+        {motorVal(-60.0f, bottomStage600)},
+        {motorVal(-100.0f, bottomStage)},
+        {motorVal(0.0f, topStage)}
+    },
+    {
+        {pneumaticVal(false, hood)}
+    },
+    nullptr
 );
 
 /*---------------------------------*/
@@ -101,7 +125,9 @@ intakeMgr IntakeManager = intakeMgr(
         Scoring,
         Midscoring,
         Colorsort,
-        Stop
+        intakeBottom,
+        outtakeBottom,
+        Stop,
     },
     &ColorSort,
     true,
@@ -163,35 +189,41 @@ localizer Localizer = localizer(Odometry, LidarLocalizer, &imu, 5.0f);
 /*         Auton Selector          */
 /*---------------------------------*/
 char* autonLabels[] = {
-    (char *)"Left Side 7+2",
-    (char *)"Right Side 7+2",
+    (char *)"Right Side 4+3",
+    (char *)"Left Side 4+3",
     (char *)"Solo 3+3+9",
-    (char *)"Skills"
+    (char *)"Skills",
+    (char *)"Right Side Rush"
 };
 
 void (*autonFunctions[])(bool) = {
-    &LeftSide72,
     &RightSide72,
+    &LeftSide72,
     &Solo339,
-    &Skills
+    &Skills,
+    &RightSideRush
 };
 
-autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions, 4);
-
+autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions, 5);
 
 /*---------------------------------*/
 /*           PID Values            */
 /*---------------------------------*/
-float driveKP = 1.0f;
-float driveKI = 0.005f;
-float driveKD = 4.5f;
+float driveKP = 12.5f;
+float driveKI = 0.0001f;
+float driveKD = 75.0f;
 
-float turnKP = 0.2f;
-float turnKI = 0.006f;
-float turnKD = 1.7f;
+float turnKP = 2.0f;
+float turnKI = 0.00265f;
+float turnKD = 26.5f;
 
-float precision = 1.0f; //inches
+float precision = 2.50f; //inches
 float tPrecision = 2.5f; //in degrees
+
+float stoppingTime = 200; //in ms
+float tstoppingTime = 300; //in ms
+
+float headingScale = 2.0f;
 /*---------------------------------*/
 /*           END OF FILE           */
 /*---------------------------------*/

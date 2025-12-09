@@ -12,7 +12,9 @@ enum intakeValues {
     topScoring = 2,
     midScoring = 3,
     colorSort = 4,
-    stop = 5
+    intakebottom = 5,
+    outtakebottom = 6,
+    stop = 7
 };
 
 struct motorVal{

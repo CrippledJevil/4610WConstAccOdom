@@ -9,8 +9,6 @@ void colorSorter::startDetecting(){
 
 void colorSorter::stopDetecting(){
     sorting = false;
-    colorSortThread->join();
-    delete colorSortThread;
 }
 
 bool colorSorter::isBlue(){

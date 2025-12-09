@@ -17,6 +17,10 @@ Pose2d localizer::getPose(){
 
 void localizer::startTracking(){
     odomLocal.startTracking();
+    if (trackingThread != nullptr) {
+        trackingThread->join();
+        delete trackingThread;
+    }
     trackingThread = new vex::thread(localizer::trackingTask, this);
 }
 
@@ -37,7 +41,8 @@ void localizer::trackingTask(void* params){
             vex::this_thread::sleep_for(15);
             continue;
         }
-        This->odomLocal.addPointDelta(lidarDelta);
+        This->Pos = odomPos;
+        //This->odomLocal.addPointDelta(lidarDelta);
         vex::this_thread::sleep_for(15);
     }
 }

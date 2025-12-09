@@ -9,7 +9,10 @@ namespace PIDs{
     float tkD;
     float precision;
     float tprecision;
+    float headingScale;
     float timeout;
+    float stoppingTime;
+    float tstoppingTime;
     vex::motor_group* leftDrive;
     vex::motor_group* rightDrive;
     vex::inertial* imu;
@@ -18,13 +21,18 @@ namespace PIDs{
 
 //FIX WRONGWAY CALC
 namespace PIDs {
-void init(float kp, float ki, float kd, float precision, float tkp, float tki, float tkd, float tprecision, vex::motor_group* left, vex::motor_group* right, vex::inertial* inertialSensor, localizer* loc){
+void init(float kp, float ki, float kd, float precision, float stoppingTime, float tkp, float tki, float tkd, float tprecision, float tstoppingTime, float headingScale, vex::motor_group* left, vex::motor_group* right, vex::inertial* inertialSensor, localizer* loc){
     PIDs::kP = kp;
     PIDs::kI = ki;
     PIDs::kD = kd;
     PIDs::tkP = tkp;
     PIDs::tkI = tki;
     PIDs::tkD = tkd;
+    PIDs::precision = precision;
+    PIDs::tprecision = tprecision;
+    PIDs::stoppingTime = stoppingTime;
+    PIDs::tstoppingTime = tstoppingTime;
+    PIDs::headingScale = headingScale;
     PIDs::leftDrive = left;
     PIDs::rightDrive = right;
     PIDs::imu = inertialSensor;
@@ -39,6 +47,7 @@ void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, 
     float prevAngleError = angleError;
     float cosA = 0;
     bool wrongWayFlag = wrongWay;
+    bool atTarget = false;
 
     float P = 0;
     float I = 0;
@@ -52,20 +61,35 @@ void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, 
     float tprevP = 0;
     float turnOut = 0;
 
+    float signCos = 1.0f;
+    float driveSign = 1.0f;
+
+    float atPosTime = 0;
     vex::timer timer;
     timer.reset();
+    // Pre-calculate first angle error to avoid D spike on first iteration
+    currentPos = PIDs::Localizer->getPose();
+    targetAngle = utils::wrapAngle360(utils::angleBetweenPoints(Point2d(currentPos.x, currentPos.y), pos));
+    angleError = utils::angleDiff(targetAngle, PIDs::imu->heading());
+    if (wrongWay) angleError = angleError > 0 ? angleError - 360.0f : angleError + 360.0f;
+    if (reverse) angleError = utils::wrapAngle180(angleError + 180);
+    tprevP = angleError;
     while(true){
         // Grab position data and calculate errors
         currentPos = PIDs::Localizer->getPose();
         distance = utils::distanceBetweenPoints(Point2d(currentPos.x, currentPos.y), pos);
-        targetAngle = utils::angleBetweenPoints(Point2d(currentPos.x, currentPos.y), pos);
+        targetAngle = utils::wrapAngle360(utils::angleBetweenPoints(Point2d(currentPos.x, currentPos.y), pos));
         angleError = utils::angleDiff(targetAngle, PIDs::imu->heading());
         if (wrongWay&&prevAngleError*angleError<0) wrongWayFlag = false;
         if (wrongWayFlag) angleError = angleError > 0 ? angleError - 360.0f : angleError + 360.0f;
         prevAngleError = angleError;
         // Account for wrong way turning: force robot to turn the long way to face target
         cosA = cos(utils::degToRad(angleError));
-        distance *= (cosA/fabs(cosA));
+        // Avoid divide-by-zero when cosA ~= 0 and use stable sign for distance
+        signCos = (fabsf(cosA) < 1e-6f) ? 1.0f : (cosA / fabs(cosA));
+        if(distance<PIDs::precision*PIDs::headingScale) atTarget = true;
+        else atTarget = false;
+        distance *= signCos;
         // Account for reverse driving
         if (reverse) angleError = utils::wrapAngle180(angleError + 180);
         // Drive PID calculations
@@ -83,24 +107,32 @@ void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, 
         tprevP = tP;
         turnOut = (tP*PIDs::tkP) + (tI*PIDs::tkI) + (tD*PIDs::tkD);
         // Clamp outputs
-        if(driveOut < minSpeed&&!final) break;
-        driveOut = utils::clamp(fabs(driveOut), minSpeed, maxSpeed)*(driveOut/fabs(driveOut));
+        // Clamp outputs - if absolute drive output is below minSpeed stop unless final
+        // NOTE: use fabs so negative (reverse) values won't prematurely break
+        if(fabs(driveOut) < minSpeed && !final) break;
+        // Avoid division by zero and preserve sign for speed
+        driveSign = (fabs(driveOut) < 1e-6f) ? 1.0f : (driveOut / fabs(driveOut));
+        driveOut = utils::clamp(fabs(driveOut), minSpeed, maxSpeed) * driveSign;
         turnOut = utils::clamp(turnOut, -tMaxSpeed, tMaxSpeed);
-        //scale the driveSpeed by how close we are to the target
-        driveOut *= cos(utils::degToRad(angleError));
+        //scale the driveSpeed by how close we are to the target angle
+        driveOut *= fabs(cos(utils::degToRad(angleError)));
         // Check if we are at the location or past the timeout
-        if((fabs(distance) < PIDs::precision && fabs(angleError) < PIDs::tprecision)||timer.time(vex::msec) > tout) break;
+        if(fabs(distance) < PIDs::precision) atPosTime += 5;
+        else atPosTime = 0;
+        if(atPosTime > PIDs::stoppingTime||timer.time(vex::msec) > tout) break;
+        if(atTarget) turnOut = 0;
         // Set motor voltages
-        PIDs::leftDrive->spin(vex::fwd, utils::toVolt(driveOut + turnOut), vex::volt);
-        PIDs::rightDrive->spin(vex::fwd, utils::toVolt(driveOut - turnOut), vex::volt);
-        // std::cout << "Distance: " << distance << " DriveOut: " << driveOut << " AngleError: " << angleError << " TurnOut: " << turnOut << std::endl;
-        // std::cout << "Left Voltage: " << utils::toVolt(driveOut + turnOut) << " Right Voltage: " << utils::toVolt(driveOut - turnOut) << std::endl;
-        std::cout << "driveOut: " << driveOut << " turnOut: " << turnOut << std::endl;
-        std::cout << "leftVolt: " << utils::toVolt(driveOut + turnOut) << " rightVolt: " << utils::toVolt(driveOut - turnOut) << std::endl;
-
-        // std::cout << "Target Angle: " << targetAngle << " Current Heading: " << PIDs::imu->heading() << std::endl;
-        vex::this_thread::sleep_for(10);
+        PIDs::leftDrive->spin(vex::fwd, utils::toVolt(driveOut - turnOut), vex::volt);
+        PIDs::rightDrive->spin(vex::fwd, utils::toVolt(driveOut + turnOut), vex::volt);
+        std::cout << "===============================" << std::endl;
+        std::cout << "Distance: " << distance << " Drive Output: " << driveOut << " Turn Output: " << turnOut << std::endl;
+        std::cout << "Target Angle: " << targetAngle << " Angle Error: " << angleError << std::endl;
+        std::cout << "P: " << P << " I: " << I << " D: " << D << std::endl;
+        std::cout << "tP: " << tP << " tI: " << tI << " tD: " << tD << std::endl;
+        std::cout << "Current Position: X: " << currentPos.x << " Y: " << currentPos.y << std::endl;
+        vex::this_thread::sleep_for(5);
     }
+    std::cout << "Final Position: X: " << currentPos.x << " Y: " << currentPos.y << std::endl;
     if (final){
         PIDs::leftDrive->stop();
         PIDs::rightDrive->stop();
@@ -117,7 +149,7 @@ void turnToAngle(float angle, float minSpeed, float maxSpeed, float tout, bool f
     float tD = 0;
     float tprevP = 0;
     float turnOut = 0;
-
+    float atPosTime = 0;
     vex::timer timer;
     timer.reset();
     while (true){
@@ -137,20 +169,20 @@ void turnToAngle(float angle, float minSpeed, float maxSpeed, float tout, bool f
         // Clamp outputs
         turnOut = utils::clamp(turnOut, -maxSpeed, maxSpeed);
         if(fabs(turnOut) < minSpeed&&!final) break;
+        if(fabs(angleError) < PIDs::tprecision) atPosTime += 5;
+        else atPosTime = 0;
         // Check if we are at the location or past the timeout
-        if(fabs(angleError) < PIDs::tprecision||timer.time(vex::msec) > tout) break;
+        if(atPosTime > PIDs::tstoppingTime||timer.time(vex::msec) > tout) break;
         // Set motor voltages
         PIDs::leftDrive->spin(vex::fwd, utils::toVolt(-turnOut), vex::volt);
         PIDs::rightDrive->spin(vex::fwd, utils::toVolt(turnOut), vex::volt);
         vex::this_thread::sleep_for(5);
-        std::cout << "AngleError: " << angleError << " TurnOut: " << turnOut << std::endl;
-        std::cout << "Left Voltage: " << utils::toVolt(turnOut) << " Right Voltage: " << utils::toVolt(-turnOut) << std::endl;
-        std::cout << "Target Angle: " << targetAngle << " Current Heading: " << PIDs::imu->heading() << std::endl;
     }
     if (final){
         PIDs::leftDrive->stop();
         PIDs::rightDrive->stop();
     }
+    std::cout << "Final Angle: " << PIDs::imu->heading() << std::endl;
 }
 void turnToPoint(Point2d pos, float minSpeed, float maxSpeed, float tout, bool final, bool wrongWay){
         // Initialize variables outside of loop for performance increase

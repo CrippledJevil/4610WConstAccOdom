@@ -1,6 +1,7 @@
 #pragma once
 #include "vex.h"
 #include "utils.h"
+#include "devices.h"
 #include <cmath>
 
 class adaptiveQuadrature{

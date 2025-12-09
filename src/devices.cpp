@@ -46,5 +46,5 @@ vex::distance bottomIntakeLidar = vex::distance(vex::PORT20);
 vex::distance topIntakeLidar = vex::distance(vex::PORT18);
 
 //Intake Color sensors
-vex::optical colorSortIntake = vex::optical(vex::PORT14);
-vex::optical colorSortTongue = vex::optical(vex::PORT20);
+vex::optical colorSortIntake = vex::optical(vex::PORT21);
+vex::optical colorSortTongue = vex::optical(vex::PORT14);

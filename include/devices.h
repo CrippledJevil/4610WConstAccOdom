@@ -36,3 +36,4 @@ extern vex::distance leftDistance;
 extern vex::distance rightDistance;
 
 extern vex::optical colorSortIntake;
+extern vex::optical colorSortTongue;

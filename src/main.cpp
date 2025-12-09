@@ -20,6 +20,7 @@ void controllerCords(){
 void pre_auton(void) {
   std::cout <<"=============================" << std::endl;
   imu.calibrate();
+  vex::wait(100, vex::msec);
   while(imu.isCalibrating()) {
     Controller.Screen.clearScreen();
     Controller.Screen.setCursor(1,1);
@@ -27,18 +28,18 @@ void pre_auton(void) {
     wait(100, msec);
   }
   Controller.Screen.clearScreen();
+  cordThread = vex::thread(controllerCords);
+  PIDs::init(driveKP, driveKI, driveKD, precision, stoppingTime, turnKP, turnKI, turnKD, tPrecision, tstoppingTime, headingScale, &leftDrive, &rightDrive, &imu, &Localizer);
   AutonSelector.runSelector();
 }
 
 void autonomous(void) {
-  cordThread = vex::thread(controllerCords);
-  Localizer.setPos({12,24,0});
-  Localizer.startTracking();
-  // // AutonSelector.runAuton();
-  turnPIDTuning();
+  AutonSelector.runAuton();
 }
 
 void usercontrol(void) {
+  leftDrive.setStopping(vex::coast);
+  rightDrive.setStopping(vex::coast);
   Drive.startDriveControlSplit();
   IntakeManager.startDriveControl();
   LiftToggle.startDriveControl();
@@ -60,7 +61,6 @@ void usercontrol(void) {
 }
 
 int main() {
-  PIDs::init(driveKP, driveKI, driveKD, precision, turnKP, turnKI, turnKD, tPrecision, &leftDrive, &rightDrive, &imu, &Localizer);
   Competition.autonomous(autonomous);
   Competition.drivercontrol(usercontrol);
   pre_auton();

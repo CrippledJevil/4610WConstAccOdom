@@ -98,11 +98,13 @@ void odom::update(void* params){
         float imuHeading = This->inertial->heading();
         //Get the change in position of each sensor
         float deltaV = utils::degToRad(This->verticalPod->getDelta()) * This->verticalPod->wheelDiameter / 2;
+        //float deltaV = utils::degToRad((leftDrive.position(vex::degrees)+rightDrive.position(vex::degrees))/2 * 4/3* 3.25)/2;
         float deltaH = utils::degToRad(This->horizontalPod->getDelta()) * This->horizontalPod->wheelDiameter / 2;
         float deltaHeading = utils::degToRad(std::round((utils::wrapAngle180(imuHeading - currPose.theta))*100)/100);
         // float deltaHeading = 0;
         //Calculate the X and Y movement relative to the robot
         float relDeltaX = deltaV + (deltaHeading * This->verticalPod->offset);
+        //float relDeltaX = deltaV;
         float relDeltaY = deltaH + (deltaHeading * This->horizontalPod->offset);
         //Create a Pose2d representing the relative change in position
         Pose2d relDelta = Pose2d(relDeltaX, relDeltaY, deltaHeading);

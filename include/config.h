@@ -37,3 +37,8 @@ extern float turnKD;
 
 extern float precision;
 extern float tPrecision;
+
+extern float stoppingTime;
+extern float tstoppingTime;
+
+extern float headingScale;
