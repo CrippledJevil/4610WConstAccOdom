@@ -4,15 +4,25 @@ namespace PIDs{
     float kP;
     float kI;
     float kD;
+    float precision;
+    float headingScale;
+    float tstoppingTime;
+
+
     float tkP;
     float tkI;
     float tkD;
-    float precision;
     float tprecision;
-    float headingScale;
     float timeout;
     float stoppingTime;
-    float tstoppingTime;
+
+    float bkP;
+    float btKp;
+    float minLookahead;
+    float maxLookahead;
+    float kLook;
+    float tStep;
+
     vex::motor_group* leftDrive;
     vex::motor_group* rightDrive;
     vex::inertial* imu;
@@ -21,23 +31,41 @@ namespace PIDs{
 
 //FIX WRONGWAY CALC
 namespace PIDs {
-void init(float kp, float ki, float kd, float precision, float stoppingTime, float tkp, float tki, float tkd, float tprecision, float tstoppingTime, float headingScale, vex::motor_group* left, vex::motor_group* right, vex::inertial* inertialSensor, localizer* loc){
-    PIDs::kP = kp;
-    PIDs::kI = ki;
-    PIDs::kD = kd;
-    PIDs::tkP = tkp;
-    PIDs::tkI = tki;
-    PIDs::tkD = tkd;
-    PIDs::precision = precision;
-    PIDs::tprecision = tprecision;
-    PIDs::stoppingTime = stoppingTime;
-    PIDs::tstoppingTime = tstoppingTime;
-    PIDs::headingScale = headingScale;
+
+void init(vex::motor_group* left, vex::motor_group* right, vex::inertial* inertialSensor, localizer* loc, float timeoutVal){
     PIDs::leftDrive = left;
     PIDs::rightDrive = right;
     PIDs::imu = inertialSensor;
     PIDs::Localizer = loc;
+    PIDs::timeout = timeoutVal;
 }
+
+void initDrive(float kp, float ki, float kd, float prec, float stopTime, float headingSc){
+    PIDs::kP = kp;
+    PIDs::kI = ki;
+    PIDs::kD = kd;
+    PIDs::precision = prec;
+    PIDs::stoppingTime = stopTime;
+    PIDs::headingScale = headingSc;
+}
+
+void initTurn(float tkp, float tki, float tkd, float tprec, float tstopTime){
+    PIDs::tkP = tkp;
+    PIDs::tkI = tki;
+    PIDs::tkD = tkd;
+    PIDs::tprecision = tprec;
+    PIDs::tstoppingTime = tstopTime;
+}
+
+void initPure(float bkP, float btKp, float minLook, float maxLook, float kLook, float tStep){
+    PIDs::bkP = bkP;
+    PIDs::btKp = btKp;
+    PIDs::minLookahead = minLook;
+    PIDs::maxLookahead = maxLook;
+    PIDs::kLook = kLook;
+    PIDs::tStep = tStep;
+}
+
 void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, float tout, bool final, bool reverse, bool wrongWay){
     // Initialize variables outside of loop for performance increase
     Pose2d currentPos = {0, 0, 0};

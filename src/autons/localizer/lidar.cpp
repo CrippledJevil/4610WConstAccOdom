@@ -1,5 +1,4 @@
 #include "autons/localizer/lidar.h"
-//DONT INCLUDE xYcomp and yXcomp
 bool lidarLocalizer::doesLidarHitPerpWall(Pose2d line, int wall){
     // handle near-infinite or near-zero slopes carefully to avoid division by zero
     const float SLOPE_INF = 1e7f;

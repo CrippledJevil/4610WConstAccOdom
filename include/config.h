@@ -42,3 +42,12 @@ extern float stoppingTime;
 extern float tstoppingTime;
 
 extern float headingScale;
+
+extern float timeout;
+
+extern float pureBKP;
+extern float pureBTK;
+extern float pureMinLookahead;
+extern float pureMaxLookahead;
+extern float pureKLook;
+extern float tStep;

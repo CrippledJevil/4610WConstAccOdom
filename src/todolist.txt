@@ -1,0 +1,8 @@
+TODO LIST:
+
+Kalman lidar+odom
+fix intakemgr
+autonSelector rewrite
+fix driveToPoint heading
+turnToPoint fix
+implement newton iteration on beziers

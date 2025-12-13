@@ -29,7 +29,10 @@ void pre_auton(void) {
   }
   Controller.Screen.clearScreen();
   cordThread = vex::thread(controllerCords);
-  PIDs::init(driveKP, driveKI, driveKD, precision, stoppingTime, turnKP, turnKI, turnKD, tPrecision, tstoppingTime, headingScale, &leftDrive, &rightDrive, &imu, &Localizer);
+  PIDs::init(&leftDrive, &rightDrive, &imu, &Localizer, timeout);
+  PIDs::initDrive(driveKP, driveKI, driveKD, precision, stoppingTime, headingScale);
+  PIDs::initTurn(turnKP, turnKI, turnKD, tPrecision, tstoppingTime);
+  PIDs::initPure(pureBKP, pureBTK, pureMinLookahead, pureMaxLookahead, pureKLook, tStep);
   AutonSelector.runSelector();
 }
 

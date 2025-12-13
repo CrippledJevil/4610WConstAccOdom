@@ -1,0 +1,122 @@
+#include "autons/motionControllers/PIDs.h"
+Point2d bezierPos(float t, Point2d p0, Point2d p1, Point2d p2, Point2d p3) {
+    float u = 1 - t;
+
+    return {
+        u*u*u * p0.x +
+        3*u*u*t * p1.x +
+        3*u*t*t * p2.x +
+        t*t*t * p3.x,
+
+        u*u*u * p0.y +
+        3*u*u*t * p1.y +
+        3*u*t*t * p2.y +
+        t*t*t * p3.y
+    };
+}
+
+Point2d bezierD1(float t, Point2d p0, Point2d p1, Point2d p2, Point2d p3) {
+    float u = 1 - t;
+
+    return {
+        3*u*u*(p1.x - p0.x) +
+        6*u*t*(p2.x - p1.x) +
+        3*t*t*(p3.x - p2.x),
+
+        3*u*u*(p1.y - p0.y) +
+        6*u*t*(p2.y - p1.y) +
+        3*t*t*(p3.y - p2.y)
+    };
+}
+
+Point2d bezierD2(float t, Point2d p0, Point2d p1, Point2d p2, Point2d p3) {
+    float u = 1 - t;
+
+    return {
+        6*u*(p2.x - 2*p1.x + p0.x) +
+        6*t*(p3.x - 2*p2.x + p1.x),
+
+        6*u*(p2.y - 2*p1.y + p0.y) +
+        6*t*(p3.y - 2*p2.y + p1.y)
+    };
+}
+
+float curvatureAt(float t, Point2d p0, Point2d p1, Point2d p2, Point2d p3) {
+    Point2d d1 = bezierD1(t, p0, p1, p2, p3);
+    Point2d d2 = bezierD2(t, p0, p1, p2, p3);
+
+    float num = fabs(d1.x * d2.y - d1.y * d2.x);
+    float den = powf(d1.x*d1.x + d1.y*d1.y, 1.5f);
+
+    if (den < 0.00001f) return 0;
+    return num / den;
+}
+
+float computeLookahead(float curvature, float minLookahead, float maxLookahead, float kL) {
+    return minLookahead + (maxLookahead - minLookahead) / (1 + kL * curvature);
+}
+
+void followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMaxSpeed, float tout, float minLookahead = PIDs::minLookahead, float maxLookahead = PIDs::maxLookahead, float kLook = PIDs::kLook, bool final = false, bool reverse = false) {
+
+    float t = 0.0f;
+    const float tStep = PIDs::tStep;
+
+    while (t < 1.0f) {
+
+        Pose2d robot = PIDs::Localizer->getPose();
+        float robotHeading = robot.theta;
+
+        float curvature = curvatureAt(t, Path[0], Path[1], Path[2], Path[3]);
+        float L = computeLookahead(curvature, minLookahead, maxLookahead, kLook);
+
+        float searchT = t;
+        Point2d lookahead = Path[3];
+
+        for (; searchT <= 1.0f; searchT += tStep) {
+            Point2d p = bezierPos(searchT, Path[0], Path[1], Path[2], Path[3]);
+
+            float dx = p.x - robot.x;
+            float dy = p.y - robot.y;
+            float distSq = dx*dx + dy*dy;
+
+            if (distSq >= L*L) {
+                lookahead = p;
+                break;
+            }
+        }
+
+        if (searchT >= 1.0f - 0.001f) {
+            PIDs::driveToPoint(Path[3], minSpeed, maxSpeed, tMaxSpeed, tout, final, reverse);
+            return;
+        }
+
+        // 4) Compute robot → lookahead vector
+        float dx = lookahead.x - robot.x;
+        float dy = lookahead.y - robot.y;
+
+        float targetAngle = atan2f(dy, dx) * 180/M_PI;
+        
+        // angle error (shortest direction)
+        float angleError = utils::angleDiff(targetAngle, robotHeading);
+        if (reverse) angleError = utils::wrapAngle180(angleError + 180);
+        float distance = sqrtf(dx*dx + dy*dy);
+
+        // 5) Your requested speed controls:
+        float forward = distance * PIDs::bkP;      // scale forward speed
+        float turn    = angleError * PIDs::btKp;   // scale turn speed
+
+        // clamp speeds to motor limits
+        forward = utils::clamp(forward, -maxSpeed, maxSpeed);
+
+        turn = utils::clamp(turn, -tMaxSpeed, tMaxSpeed);
+
+        // 6) Apply drive command
+        leftDrive.spin(vex::fwd, utils::toVolt(forward - turn), vex::volt);
+        rightDrive.spin(vex::fwd, utils::toVolt(forward + turn), vex::volt);
+        t = searchT;
+
+        vex::task::sleep(5);
+    }
+
+    PIDs::driveToPoint(Path[3], minSpeed, maxSpeed, tMaxSpeed, tout, final, reverse);
+}
