@@ -1,6 +1,7 @@
 #pragma once
 #include "utils.h"
 #include "autons/motionControllers/PIDs.h"
+#include "autons/autonHelpers.h"
 #include "devices.h"
 #include "vex.h"
 #include "config.h"
@@ -13,3 +14,4 @@ extern void Skills(bool teamColor);
 extern void drivePIDTuning();
 extern void turnPIDTuning();
 extern void RightSideRush(bool teamColor);
+extern void testing(bool teamColor);

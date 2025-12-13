@@ -34,7 +34,7 @@ namespace PIDs{
     void initDrive(float kp, float ki, float kd, float precision, float stoppingTime, float headingScale);
     void initTurn(float tkp, float tki, float tkd, float tprecision, float tstoppingTime);
     void initPure(float bkP, float btKp, float minLook, float maxLook, float kLook, float tStep);
-    void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, float tout = timeout, bool final = false, bool reverse = false, bool wrongWay = false);
-    void turnToAngle(float angle, float minSpeed, float maxSpeed, float tout = timeout, bool final = false, bool wrongWay = false);
-    void turnToPoint(Point2d pos, float minSpeed, float maxSpeed, float tout = timeout, bool final = false, bool wrongWay = false);
+    void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, float tout = timeout, bool final = false, bool reverse = false, bool wrongWay = false, bool debug = false);
+    void turnToAngle(float angle, float minSpeed, float maxSpeed, float tout = timeout, bool final = false, bool wrongWay = false, bool debug = false);
+    void turnToPoint(Point2d pos, float minSpeed, float maxSpeed, float tout = timeout, bool final = false, bool wrongWay = false, bool debug = false);
 }

@@ -1,68 +1,22 @@
 #include "autons/autons.h"
 using namespace PIDs;
 
-void tongueDelay(){
-    while(PIDs::Localizer->getPose().y < 35){
-        vex::this_thread::sleep_for(5);
-    }
-    tongue.set(true);
-}
-void tongueDelaySolo(){
-    while(PIDs::Localizer->getPose().x > 78){
-        vex::this_thread::sleep_for(5);
-    }
-    IntakeManager.intakeSet = intakeValues::intake;
-    tongue.set(true);
-}
-
-void loadFromMatchloader(vex::distance* distSensor, float idleDist, colorSorter* sorter, bool color, int timeout, int postWait) {
-    int count = 0;
-    bool colorBad = false;
-    vex::timer t = vex::timer();
-    while(count < 3 && t.time(vex::msec) < timeout) {
-        colorBad = (color && sorter->isBlue()) || (!color && sorter->isRed());
-        if(colorBad||t.time(vex::msec) > timeout) break;
-        while(distSensor->objectDistance(vex::inches) > idleDist && t.time(vex::msec) < timeout) {
-            std::cout << colorSortTongue.hue() << " " ;
-            std::cout << sorter->isRed() << std::endl;
-            colorBad = (color && sorter->isBlue()) || (!color && sorter->isRed());
-            if(colorBad) break;
-            // std::cout << "Distance: " << distSensor->objectDistance(vex::inches) << " colorbad: " << colorBad << std::endl;
-            vex::this_thread::sleep_for(5);
-        }
-        if(colorBad) break;
-        count++;
-        std::cout << "Count: " << count << std::endl;
-        while(distSensor->objectDistance(vex::inches) < idleDist && t.time(vex::msec) < timeout) {
-            std::cout << colorSortTongue.hue() << " " ;
-            std::cout << sorter->isRed() << std::endl;
-            colorBad = (color && sorter->isBlue()) || (!color && sorter->isRed());
-            if(colorBad) break;
-            // std::cout << "Distance: " << distSensor->objectDistance(vex::inches) << " colorbad: " << colorBad << std::endl;
-            vex::this_thread::sleep_for(5);
-        }
-        if(colorBad) break;
-    }
-    IntakeManager.intakeSet = intakeValues::colorSort;
-    vex::wait(postWait, vex::msec);
+void testing(bool teamColor) {
+    autonHelpers::initLocal(0, 0, 0);
+    turnToPoint({48, 48}, 5, 75, 1000, true, false, true);
 }
 
 void LeftSide72(bool teamColor) {
-    IntakeManager.intakeSet = intakeValues::intake;
-    driveToPoint({48, 48}, 10, 100, 100, 5000, false, false, false);
+
 }
 
 void RightSide72(bool teamColor) {
     vex::timer t;
-    colorSortTongue.setLight(vex::ledState::on);
-    colorSortTongue.setLightPower(100);
-    colorSorter sorter = colorSorter(&colorSortTongue, 150, 255, 5, 30);
-    sorter.startDetecting();
-    vex::thread a = vex::thread(tongueDelay);
+    colorSorter tongueSorter = autonHelpers::initSorter(&colorSortTongue, 150, 255, 5, 30);
+    autonHelpers::pistonDelay(&tongue, 35, false, true);
     colorSortFlap.set(true);
     lift.set(true);
-    PIDs::Localizer->setPos({90.5,22.25,80});
-    PIDs::Localizer->startTracking();
+    autonHelpers::initLocal(90.5, 22.25, 80);
     IntakeManager.intakeSet = intakeValues::intakebottom;
     driveToPoint({96, 46}, 10, 85, 100, 1000, true, false, false);
     driveToPoint({97, 48.5}, 10, 40, 100, 200, true, true, false);
@@ -76,10 +30,10 @@ void RightSide72(bool teamColor) {
     tongue.set(true);
     driveToPoint({123, 28}, 10, 90, 100, 900, true, true, false);
     turnToAngle(270, 10, 75, 950, true, false);
-    driveToPoint({123, 6}, 10, 40, 0, 1000, true, false, false);
+    driveToPoint({123, 6}, 10, 40, 0, 1000, true, false, false, true);
     PIDs::leftDrive->spin(vex::fwd, 3, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, 3, vex::volt);
-    loadFromMatchloader(&frontDistance, 7.0f, &sorter, teamColor, 1500, 0);
+    autonHelpers::loadFromMatchloader(&frontDistance, 7.0f, &tongueSorter, teamColor, 1500, 0);
     // colorSortFlap.set(false);
     // vex::task::sleep(400);
     PIDs::leftDrive->stop();
@@ -112,26 +66,20 @@ void RightSide72(bool teamColor) {
 
 void RightSideRush(bool teamColor) {
     vex::timer t;
-    colorSortTongue.setLight(vex::ledState::on);
-    colorSortTongue.setLightPower(100);
-    colorSorter sorter = colorSorter(&colorSortTongue, 150, 255, 5, 30);
-    sorter.startDetecting();
-    vex::thread a = vex::thread(tongueDelay);
+    colorSorter tongueSorter = autonHelpers::initSorter(&colorSortTongue, 150, 255, 5, 30);
+    autonHelpers::pistonDelay(&tongue, 35, false, true);
     colorSortFlap.set(true);
     lift.set(true);
-    PIDs::Localizer->setPos({90.5,22.25,80});
-    PIDs::Localizer->startTracking();
+    autonHelpers::initLocal(90.5, 22.25, 80);
     IntakeManager.intakeSet = intakeValues::intake;
     driveToPoint({96, 46}, 10, 85, 100, 1000, true, false, false);
     driveToPoint({114, 28}, 10, 100, 100, 900, true, true, false);
     driveToPoint({114, 28}, 10, 90, 100, 600, true, true, false);
     turnToAngle(270, 10, 75, 950, true, false);
-    PIDs::leftDrive->spin(vex::fwd, 4.5, vex::volt);
-    PIDs::rightDrive->spin(vex::fwd, 4.5, vex::volt);
-    vex::task::sleep(1000);
+    driveToPoint({114, 6}, 10, 40, 0, 1000, true, false, false, true);
     PIDs::leftDrive->spin(vex::fwd, 3, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, 3, vex::volt);
-    loadFromMatchloader(&frontDistance, 7.0f, &sorter, teamColor, 1500, 0);
+    autonHelpers::loadFromMatchloader(&frontDistance, 7.0f, &tongueSorter, teamColor, 1500, 0);
 
     // driveToPoint({123, 6}, 10, 40, 0, 1000, true, false, false);
     // PIDs::leftDrive->spin(vex::fwd, 3, vex::volt);
@@ -164,15 +112,11 @@ void RightSideRush(bool teamColor) {
 
 void Solo339(bool teamColor) {
     vex::timer t;
-    colorSortTongue.setLight(vex::ledState::on);
-    colorSortTongue.setLightPower(100);
-    colorSorter sorter = colorSorter(&colorSortTongue, 150, 255, 5, 30);
-    sorter.startDetecting();
-    vex::thread a = vex::thread(tongueDelay);
+    colorSorter tongueSorter = autonHelpers::initSorter(&colorSortTongue, 150, 255, 5, 30);
+    autonHelpers::pistonDelay(&tongue, 35, false, true);
     colorSortFlap.set(true);
     lift.set(true);
-    PIDs::Localizer->setPos({90.5,22.25,80});
-    PIDs::Localizer->startTracking();
+    autonHelpers::initLocal(90.5, 22.25, 80);
     IntakeManager.intakeSet = intakeValues::intakebottom;
     driveToPoint({96, 46}, 10, 90, 100, 850, true, false, false);
     driveToPoint({97, 48.5}, 10, 50, 100, 200, true, true, false);
@@ -189,7 +133,7 @@ void Solo339(bool teamColor) {
     driveToPoint({122, 6}, 10, 40, 0, 1000, true, false, false);
     PIDs::leftDrive->spin(vex::fwd, 3, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, 3, vex::volt);
-    loadFromMatchloader(&frontDistance, 7.0f, &sorter, teamColor, 900, 0);
+    autonHelpers::loadFromMatchloader(&frontDistance, 7.0f, &tongueSorter, teamColor, 900, 0);
     // colorSortFlap.set(false);
     // vex::task::sleep(400);
     PIDs::leftDrive->stop();
@@ -208,14 +152,16 @@ void Solo339(bool teamColor) {
     std::cout << "Auton Time: " << t.time(vex::msec) << " ms" << std::endl;
     driveToPoint({123, 42}, 10, 100, 100, 600, false, false, false);
     turnToAngle(175, 15, 100, 450, false, false);
-    vex::thread b = vex::thread(tongueDelaySolo);
+    autonHelpers::pistonDelay(&tongue, 78, true, false);
     lift.set(false);
+    std::cout<<lift.value()<<std::endl;
     driveToPoint({44, 58}, 10, 90, 100, 1300, true, false, false);
     driveToPoint({48, 48}, 10, 50, 100, 400, true, false, false);
     turnToAngle(225, 5, 100, 800, true, false);
     driveToPoint({72, 72}, 10, 65, 100, 600, true, true, false);
     PIDs::leftDrive->spin(vex::fwd, -5.5, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -5.5, vex::volt);
+    lift.set(false);
     IntakeManager.intakeSet = intakeValues::midScoring;
     std::cout << "Auton Time: " << t.time(vex::msec) << " ms" << std::endl;
     while(t.time(vex::msec) < 15000) {

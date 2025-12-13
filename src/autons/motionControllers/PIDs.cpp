@@ -66,7 +66,7 @@ void initPure(float bkP, float btKp, float minLook, float maxLook, float kLook, 
     PIDs::tStep = tStep;
 }
 
-void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, float tout, bool final, bool reverse, bool wrongWay){
+void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, float tout, bool final, bool reverse, bool wrongWay, bool debug){
     // Initialize variables outside of loop for performance increase
     Pose2d currentPos = {0, 0, 0};
     float distance = 0;
@@ -152,12 +152,14 @@ void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, 
         // Set motor voltages
         PIDs::leftDrive->spin(vex::fwd, utils::toVolt(driveOut - turnOut), vex::volt);
         PIDs::rightDrive->spin(vex::fwd, utils::toVolt(driveOut + turnOut), vex::volt);
-        std::cout << "===============================" << std::endl;
-        std::cout << "Distance: " << distance << " Drive Output: " << driveOut << " Turn Output: " << turnOut << std::endl;
-        std::cout << "Target Angle: " << targetAngle << " Angle Error: " << angleError << std::endl;
-        std::cout << "P: " << P << " I: " << I << " D: " << D << std::endl;
-        std::cout << "tP: " << tP << " tI: " << tI << " tD: " << tD << std::endl;
-        std::cout << "Current Position: X: " << currentPos.x << " Y: " << currentPos.y << std::endl;
+        if(debug){
+            std::cout << "===============================" << std::endl;
+            std::cout << "Distance: " << distance << " Drive Output: " << driveOut << " Turn Output: " << turnOut << std::endl;
+            std::cout << "Target Angle: " << targetAngle << " Angle Error: " << angleError << std::endl;
+            std::cout << "P: " << P << " I: " << I << " D: " << D << std::endl;
+            std::cout << "tP: " << tP << " tI: " << tI << " tD: " << tD << std::endl;
+            std::cout << "Current Position: X: " << currentPos.x << " Y: " << currentPos.y << std::endl;
+        }
         vex::this_thread::sleep_for(5);
     }
     std::cout << "Final Position: X: " << currentPos.x << " Y: " << currentPos.y << std::endl;
@@ -166,7 +168,7 @@ void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, 
         PIDs::rightDrive->stop();
     }
 }
-void turnToAngle(float angle, float minSpeed, float maxSpeed, float tout, bool final, bool wrongWay){
+void turnToAngle(float angle, float minSpeed, float maxSpeed, float tout, bool final, bool wrongWay, bool debug){
     // Initialize variables outside of loop for performance increase
     Pose2d currentPos = PIDs::Localizer->getPose();
     float targetAngle = angle;
@@ -212,7 +214,7 @@ void turnToAngle(float angle, float minSpeed, float maxSpeed, float tout, bool f
     }
     std::cout << "Final Angle: " << PIDs::imu->heading() << std::endl;
 }
-void turnToPoint(Point2d pos, float minSpeed, float maxSpeed, float tout, bool final, bool wrongWay){
+void turnToPoint(Point2d pos, float minSpeed, float maxSpeed, float tout, bool final, bool wrongWay, bool debug){
         // Initialize variables outside of loop for performance increase
     Pose2d currentPos = PIDs::Localizer->getPose();
     float targetAngle = 0;
@@ -246,8 +248,16 @@ void turnToPoint(Point2d pos, float minSpeed, float maxSpeed, float tout, bool f
         // Check if we are at the location or past the timeout
         if(fabs(angleError) < PIDs::tprecision||timer.time(vex::msec) > tout) break;
         // Set motor voltages
-        PIDs::leftDrive->spin(vex::fwd, utils::toVolt(turnOut), vex::volt);
-        PIDs::rightDrive->spin(vex::fwd, utils::toVolt(-turnOut), vex::volt);
+        PIDs::leftDrive->spin(vex::fwd, utils::toVolt(-turnOut), vex::volt);
+        PIDs::rightDrive->spin(vex::fwd, utils::toVolt(turnOut), vex::volt);
+        if(debug){
+            std::cout << "===============================" << std::endl;
+            std::cout << "Current Angle: " << PIDs::imu->heading() << " Target Angle: " << targetAngle << " Angle Error: " << angleError << std::endl;
+            std::cout << "Current Position: X: " << currentPos.x << " Y: " << currentPos.y << std::endl;
+            std::cout << "Target Position: X: " << pos.x << " Y: " << pos.y << std::endl;
+            std::cout << "tP: " << tP << " tI: " << tI << " tD: " << tD << std::endl;
+            std::cout << "Turn Output: " << turnOut << std::endl;
+        }
         vex::this_thread::sleep_for(5);
     }
     if (final){
