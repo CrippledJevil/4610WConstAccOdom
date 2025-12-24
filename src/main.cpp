@@ -32,12 +32,12 @@ void pre_auton(void) {
   PIDs::init(&leftDrive, &rightDrive, &imu, &Localizer, timeout);
   PIDs::initDrive(driveKP, driveKI, driveKD, precision, stoppingTime, headingScale);
   PIDs::initTurn(turnKP, turnKI, turnKD, tPrecision, tstoppingTime);
-  PIDs::initPure(pureBKP, pureBTK, pureMinLookahead, pureMaxLookahead, pureKLook, tStep);
+  PIDs::initPure(pureBKP, pureBTK, pureMinLookahead, pureMaxLookahead, pureKLook, tStep, tMax);
   AutonSelector.runSelector();
 }
 
 void autonomous(void) {
-  AutonSelector.runAuton();
+  Skills(true);
 }
 
 void usercontrol(void) {

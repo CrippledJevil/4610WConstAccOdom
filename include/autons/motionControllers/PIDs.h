@@ -23,6 +23,7 @@ namespace PIDs{
     extern float minLookahead;
     extern float maxLookahead;
     extern float kLook;
+    extern float maxt;
     extern float tStep;
 
     extern vex::motor_group* leftDrive;
@@ -33,8 +34,9 @@ namespace PIDs{
     void init(vex::motor_group* left, vex::motor_group* right, vex::inertial* inertialSensor, localizer* loc, float timeoutVal);
     void initDrive(float kp, float ki, float kd, float precision, float stoppingTime, float headingScale);
     void initTurn(float tkp, float tki, float tkd, float tprecision, float tstoppingTime);
-    void initPure(float bkP, float btKp, float minLook, float maxLook, float kLook, float tStep);
-    void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, float tout = timeout, bool final = false, bool reverse = false, bool wrongWay = false, bool debug = false);
+    void initPure(float bkP, float btKp, float minLook, float maxLook, float kLook, float tStep, float maxt);
+    void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, float tout = timeout, bool final = false, bool reverse = false, bool debug = false);
     void turnToAngle(float angle, float minSpeed, float maxSpeed, float tout = timeout, bool final = false, bool wrongWay = false, bool debug = false);
     void turnToPoint(Point2d pos, float minSpeed, float maxSpeed, float tout = timeout, bool final = false, bool wrongWay = false, bool debug = false);
+    void followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMaxSpeed, float tout, float tMax = maxt, float minLook = minLookahead, float maxLook = maxLookahead, float kLookAhead = kLook, bool final = false, bool reverse = false, bool debug = false);
 }

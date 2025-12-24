@@ -56,23 +56,26 @@ float computeLookahead(float curvature, float minLookahead, float maxLookahead, 
     return minLookahead + (maxLookahead - minLookahead) / (1 + kL * curvature);
 }
 
-void followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMaxSpeed, float tout, float minLookahead = PIDs::minLookahead, float maxLookahead = PIDs::maxLookahead, float kLook = PIDs::kLook, bool final = false, bool reverse = false) {
+void PIDs::followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMaxSpeed, float tout, float tMax, float minLook, float maxLook, float kLookAhead, bool final, bool reverse, bool debug) {
 
     float t = 0.0f;
     const float tStep = PIDs::tStep;
 
+    vex::timer timer;
+    timer.reset();
     while (t < 1.0f) {
 
         Pose2d robot = PIDs::Localizer->getPose();
         float robotHeading = robot.theta;
 
         float curvature = curvatureAt(t, Path[0], Path[1], Path[2], Path[3]);
-        float L = computeLookahead(curvature, minLookahead, maxLookahead, kLook);
+        float L = computeLookahead(curvature, minLook, maxLook, kLookAhead);
 
-        float searchT = t;
+        float searchT = t-tStep;
         Point2d lookahead = Path[3];
 
-        for (; searchT <= 1.0f; searchT += tStep) {
+        while (true) {
+            searchT += tStep;
             Point2d p = bezierPos(searchT, Path[0], Path[1], Path[2], Path[3]);
 
             float dx = p.x - robot.x;
@@ -83,40 +86,61 @@ void followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMaxSpeed
                 lookahead = p;
                 break;
             }
+            if (searchT > 1.0f) {
+                break;
+            }
         }
-
-        if (searchT >= 1.0f - 0.001f) {
-            PIDs::driveToPoint(Path[3], minSpeed, maxSpeed, tMaxSpeed, tout, final, reverse);
-            return;
-        }
-
+        if(searchT > tMax) {
+            std::cout << curvature << ", " << L << std::endl;
+            if(t>0.5) break;
+            driveToPoint(Path[0], 10, maxSpeed, tMaxSpeed, tout, false, reverse, debug);
+            continue;
+        };
+        if(timer.time(vex::msec) > tout) break;
+        
         // 4) Compute robot → lookahead vector
         float dx = lookahead.x - robot.x;
         float dy = lookahead.y - robot.y;
 
-        float targetAngle = atan2f(dy, dx) * 180/M_PI;
-        
+        float targetAngle = utils::wrapAngle360(atan2f(dy, dx) * 180/M_PI);
+        if (reverse) targetAngle = utils::wrapAngle360(targetAngle + 180);
+
         // angle error (shortest direction)
         float angleError = utils::angleDiff(targetAngle, robotHeading);
-        if (reverse) angleError = utils::wrapAngle180(angleError + 180);
         float distance = sqrtf(dx*dx + dy*dy);
-
         // 5) Your requested speed controls:
         float forward = distance * PIDs::bkP;      // scale forward speed
         float turn    = angleError * PIDs::btKp;   // scale turn speed
-
         // clamp speeds to motor limits
+        if (reverse) forward = -forward;           // reverse direction
+
         forward = utils::clamp(forward, -maxSpeed, maxSpeed);
 
         turn = utils::clamp(turn, -tMaxSpeed, tMaxSpeed);
 
         // 6) Apply drive command
-        leftDrive.spin(vex::fwd, utils::toVolt(forward - turn), vex::volt);
-        rightDrive.spin(vex::fwd, utils::toVolt(forward + turn), vex::volt);
+        leftDrive->spin(vex::fwd, utils::toVolt(forward - turn), vex::volt);
+        rightDrive->spin(vex::fwd, utils::toVolt(forward + turn), vex::volt);
         t = searchT;
 
-        vex::task::sleep(5);
+        if(debug){
+            std::cout << "t: " << t << " lookAhead: " << L << std::endl;
+            std::cout << "lookahead: " << lookahead.x << ", " << lookahead.y << std::endl;
+            std::cout << "maxT: " << tMax << ", tout:" << timer.time(vex::msec) << std::endl;
+            std::cout << "robot: " << robot.x << ", " << robot.y << std::endl;
+            std::cout << "distance: " << distance << std::endl;
+            std::cout << "targetAngle: " << targetAngle << std::endl;
+            std::cout << "robotHeading: " << robotHeading << std::endl;
+            std::cout << "angleError: " << angleError << std::endl;
+            std::cout << "forward: " << forward << std::endl;
+            std::cout << "turn: " << turn << std::endl;
+            std::cout << "leftDrive: " << utils::toVolt(forward - turn) << std::endl;
+            std::cout << "rightDrive: " << utils::toVolt(forward + turn) << std::endl;
+            std::cout << "------------------------" << std::endl;
+        }
+        vex::task::sleep(5+(35*debug));
     }
-
-    PIDs::driveToPoint(Path[3], minSpeed, maxSpeed, tMaxSpeed, tout, final, reverse);
+    std::cout << "done" << std::endl;
+    leftDrive->stop(vex::brakeType::brake);
+    rightDrive->stop(vex::brakeType::brake);
 }

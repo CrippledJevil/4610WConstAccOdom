@@ -51,3 +51,4 @@ extern float pureMinLookahead;
 extern float pureMaxLookahead;
 extern float pureKLook;
 extern float tStep;
+extern float tMax;

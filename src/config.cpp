@@ -213,24 +213,24 @@ float driveKP = 12.5f;
 float driveKI = 0.0001f;
 float driveKD = 75.0f;
 float precision = 2.50f; //inches
-float stoppingTime = 200; //in ms
-float headingScale = 2.0f;
+float stoppingTime = 100; //in ms
+float headingScale = 12.0f;
 
 float timeout = 3000; //in ms
 
-float turnKP = 2.0f;
-float turnKI = 0.00265f;
-float turnKD = 26.5f;
+float turnKP = 2.25f;
+float turnKI = 0.00305f;
+float turnKD = 25.5f;
 float tPrecision = 2.5f; //in degrees
 float tstoppingTime = 300; //in ms
 
-float pureBKP = 12.5f;
+float pureBKP = 10.5f;
 float pureBTK = 2.0f;
 float pureMinLookahead = 0.0f; //inches
 float pureMaxLookahead = 20.0f; //inches
 float pureKLook = 20.0f;
-float tStep = 0.005f;
-
+float tStep = 0.01f;
+float tMax = 0.95f;
 /*---------------------------------*/
 /*           END OF FILE           */
 /*---------------------------------*/
