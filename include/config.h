@@ -5,7 +5,6 @@
 #include "subsystems/colorSort.h"
 #include "autons/localizer/odom.h"
 #include "autons/localizer/lidar.h"
-#include "autons/localizer/localizer.h"
 #include "autons/autonSelector.h"
 #include "autons/autons.h"
 #include "autons/motionControllers/PIDs.h"
@@ -25,7 +24,11 @@ extern pistonToggle RakeToggle;
 extern autonSelector AutonSelector;
 
 extern odom Odometry;
-extern localizer Localizer;
+
+extern lidar frontL;
+extern lidar backL;
+extern lidar rightL;
+extern lidar leftL;
 
 extern float driveKP;
 extern float driveKI;

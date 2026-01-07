@@ -6,6 +6,11 @@ float odomPod::getDelta(){
     return currentPos-prevPos;
 }
 
+void odomPod::reset(){
+    currentPos = 0;
+    pod->resetPosition();
+}
+
 float adaptiveQuadrature::fcos(float t) {
     if (t == 0) {
         return vel[0]*cos(heading[0]);
@@ -60,13 +65,8 @@ void odom::setPos(Pose2d Pos){
     currentPosMutex.lock();
     currentPos = Pos;
     inertial->setHeading(Pos.theta, vex::degrees);
-    currentPosMutex.unlock();
-}
-
-void odom::addPointDelta(Point2d delta){
-    currentPosMutex.lock();
-    currentPos.x += delta.x;
-    currentPos.y += delta.y;
+    trackingThread.interrupt();
+    startTracking();
     currentPosMutex.unlock();
 }
 
@@ -75,16 +75,11 @@ Pose2d odom::getPos(){
 }
 
 void odom::startTracking(){
-    verticalPod->pod->resetPosition();
-    horizontalPod->pod->resetPosition();
+    verticalPod->reset();
+    horizontalPod->reset();
     prevTime = vex::timer::systemHighResolution();
+    lastLoop = 0.01;
     trackingThread = vex::thread(update, this);
-}
-
-void odom::movePos(Pose2d delta){
-    currentPosMutex.lock();
-    currentPos = currentPos + delta;
-    currentPosMutex.unlock();
 }
 
 void odom::update(void* params){
@@ -153,6 +148,6 @@ void odom::update(void* params){
 
         This->lastRelativeDelta = relDelta;
         // Sleep for a short duration to prevent excessive CPU usage
-        vex::this_thread::sleep_for(20);
+        vex::this_thread::sleep_for(10);
     }
 }

@@ -11,13 +11,14 @@ void controllerCords(){
   while(true){
     Controller.Screen.clearScreen();
     Controller.Screen.setCursor(1,1);
-    Pose2d pos = Localizer.getPose();
+    Pose2d pos = Odometry.getPos();
     Controller.Screen.print("X: %.1f Y: %.1f, T: %.1f", pos.x, pos.y, pos.theta);
     wait(100, msec);
   }
 }
 
 void pre_auton(void) {
+  std::cout << "\033[2J\033[1;1H";
   std::cout <<"=============================" << std::endl;
   imu.calibrate();
   vex::wait(100, vex::msec);
@@ -29,7 +30,7 @@ void pre_auton(void) {
   }
   Controller.Screen.clearScreen();
   cordThread = vex::thread(controllerCords);
-  PIDs::init(&leftDrive, &rightDrive, &imu, &Localizer, timeout);
+  PIDs::init(&leftDrive, &rightDrive, &imu, &Odometry, timeout);
   PIDs::initDrive(driveKP, driveKI, driveKD, precision, stoppingTime, headingScale);
   PIDs::initTurn(turnKP, turnKI, turnKD, tPrecision, tstoppingTime);
   PIDs::initPure(pureBKP, pureBTK, pureMinLookahead, pureMaxLookahead, pureKLook, tStep, tMax);
@@ -37,7 +38,7 @@ void pre_auton(void) {
 }
 
 void autonomous(void) {
-  Skills(true);
+  RightSideRush(false);
 }
 
 void usercontrol(void) {

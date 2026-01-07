@@ -63,9 +63,9 @@ void PIDs::followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMa
 
     vex::timer timer;
     timer.reset();
-    while (t < 1.0f) {
+    while (t < tMax) {
 
-        Pose2d robot = PIDs::Localizer->getPose();
+        Pose2d robot = PIDs::Localizer->getPos();
         float robotHeading = robot.theta;
 
         float curvature = curvatureAt(t, Path[0], Path[1], Path[2], Path[3]);
@@ -86,12 +86,12 @@ void PIDs::followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMa
                 lookahead = p;
                 break;
             }
-            if (searchT > 1.0f) {
+            if (searchT > tMax) {
                 break;
             }
         }
         if(searchT > tMax) {
-            std::cout << curvature << ", " << L << std::endl;
+            if (debug) std::cout << curvature << ", " << L << std::endl;
             if(t>0.5) break;
             driveToPoint(Path[0], 10, maxSpeed, tMaxSpeed, tout, false, reverse, debug);
             continue;
@@ -138,9 +138,9 @@ void PIDs::followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMa
             std::cout << "rightDrive: " << utils::toVolt(forward + turn) << std::endl;
             std::cout << "------------------------" << std::endl;
         }
-        vex::task::sleep(5+(35*debug));
+        vex::task::sleep(5+(55*debug));
     }
-    std::cout << "done" << std::endl;
+    std::cout << "Final Pose X: " << PIDs::Localizer->getPos().x << " Y: " << PIDs::Localizer->getPos().y << " Theta: " << PIDs::Localizer->getPos().theta << std::endl;
     leftDrive->stop(vex::brakeType::brake);
     rightDrive->stop(vex::brakeType::brake);
 }

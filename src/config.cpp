@@ -4,14 +4,14 @@
 
 /*---------------------------------*/
 /*       Drivetrain Control        */
-/*---------------------------------*/ 
+/*---------------------------------*/
 
 //left motors, right motors, controller, drive speed, turn speed, drive deadzone, turn deadzone
 drive Drive = drive(&leftDrive, &rightDrive, &Controller, 1.0f, 1.0f, 5.0f, 5.0f);
 
 /*---------------------------------*/
 /*          Intake Modes           */
-/*---------------------------------*/ 
+/*---------------------------------*/
 
 // Intake parameters: vector of motorVal(speed, motor), vector of pneumaticVal(value, piston), control button
 // If adding more modes, remember to add them to the intakeMgr initialization below and the Enum in config.h, LEAVE STOP MODE LAST
@@ -56,13 +56,26 @@ intakeSetting Midscoring(
     {
         {motorVal(100.0f, bottomStage600)},
         {motorVal(100.0f, bottomStage)},
-        {motorVal(10.0f, topStage)}
+        {motorVal(85.0f, topStage)}
     },
     {
         {pneumaticVal(true, hood)},
     },
     &Controller.ButtonR2
 );
+
+// intakeSetting Midscoring(
+//     {
+//         {motorVal(100.0f, bottomStage600)},
+//         {motorVal(35.0f, bottomStage)},
+//         {motorVal(7.5f, topStage)}
+//     },
+//     {
+//         {pneumaticVal(true, hood)},
+//     },
+//     &Controller.ButtonR2
+// );
+
 
 intakeSetting Colorsort(
     {
@@ -113,7 +126,7 @@ intakeSetting outtakeBottom(
 
 /*---------------------------------*/
 /*         Intake Manager          */
-/*---------------------------------*/ 
+/*---------------------------------*/
 
 //Color Sort
 colorSorter ColorSort = colorSorter(&colorSortIntake, 150, 300, 10, 50);
@@ -137,7 +150,7 @@ intakeMgr IntakeManager = intakeMgr(
 
 /*---------------------------------*/
 /*        Pneumatic control        */
-/*---------------------------------*/ 
+/*---------------------------------*/
 
 pistonToggle LiftToggle = pistonToggle(&lift, &Controller.ButtonY);
 pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonRight);
@@ -147,43 +160,25 @@ pistonToggle RakeToggle = pistonToggle(&rake, &Controller.ButtonDown);
 
 /*---------------------------------*/
 /*            Odom Pods            */
-/*---------------------------------*/ 
+/*---------------------------------*/
 
-odomPod verticalPod = odomPod(&vertical, 2, -0.25);
-odomPod horizontalPod = odomPod(&horizontal, 2.75, -2.875);
+odomPod verticalPod = odomPod(&vertical, 2, 0);
+odomPod horizontalPod = odomPod(&horizontal, 2, -2.5);
 
 /*---------------------------------*/
 /*         Odometry Object         */
-/*---------------------------------*/ 
+/*---------------------------------*/
 
 odom Odometry = odom(&verticalPod, &horizontalPod, &imu);
 
 /*---------------------------------*/
 /*          Lidar Objects          */
-/*---------------------------------*/ 
+/*---------------------------------*/
 
-lidar frontL = lidar(&frontDistance, 5.125f, 3.125f, 0.0f);
+lidar frontL = lidar(&frontDistance, 5.125f, -2.5f, 0.0f);
 lidar leftL = lidar(&leftDistance, -3.25f, 2.875f, 90.0f);
 lidar backL = lidar(&backDistance, -5.375f, -4.5f, 180.0f);
 lidar rightL = lidar(&rightDistance, 0.875f, -4.375f, 270.0f);
-
-/*---------------------------------*/
-/*      Lidar Localizer Object     */
-/*---------------------------------*/ 
-
-lidarLocalizer LidarLocalizer = lidarLocalizer(&frontL, &backL, &leftL, &rightL, &imu, 
-    //Obstacles Point2d(centerX, centerY), radius
-    //Matchloader
-    Point2d(23.0f, 2.5f), 4.5f, 
-    //long goal riser
-    Point2d(23.0f, 47.5f), 7.5f
-);
-
-/*---------------------------------*/
-/*        Localizer Object         */
-/*---------------------------------*/
-
-localizer Localizer = localizer(Odometry, LidarLocalizer, &imu, 5.0f);
 
 /*---------------------------------*/
 /*         Auton Selector          */
@@ -197,9 +192,9 @@ char* autonLabels[] = {
 };
 
 void (*autonFunctions[])(bool) = {
-    &RightSide72,
+    &newRightSide72,
     &LeftSide72,
-    &Solo339,
+    &Solo13,
     &Skills,
     &RightSideRush
 };
@@ -225,7 +220,7 @@ float tPrecision = 2.5f; //in degrees
 float tstoppingTime = 300; //in ms
 
 float pureBKP = 10.5f;
-float pureBTK = 2.0f;
+float pureBTK = 3.5f;
 float pureMinLookahead = 0.0f; //inches
 float pureMaxLookahead = 20.0f; //inches
 float pureKLook = 20.0f;

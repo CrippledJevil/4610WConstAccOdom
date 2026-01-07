@@ -35,6 +35,7 @@ class odomPod{
             offset(o)
             {};
         float getDelta();
+        void reset();
 };
 
 class odom{
@@ -60,7 +61,5 @@ class odom{
         void setPos(Pose2d pos);
         Pose2d getPos();
         void startTracking();
-        void movePos(Pose2d delta);
-        void addPointDelta(Point2d delta);
         static void update(void* params);
 };

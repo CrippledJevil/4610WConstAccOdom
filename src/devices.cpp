@@ -29,7 +29,7 @@ vex::digital_out wing = vex::digital_out(Brain.ThreeWirePort.H);
 vex::digital_out rake = vex::digital_out(Brain.ThreeWirePort.B);
 
 //Pods
-vex::rotation vertical = vex::rotation(vex::PORT15, true);
+vex::rotation vertical = vex::rotation(vex::PORT15);
 vex::rotation horizontal = vex::rotation(vex::PORT7);
 
 //Inertial

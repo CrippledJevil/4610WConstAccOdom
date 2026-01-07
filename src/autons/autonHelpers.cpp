@@ -43,8 +43,8 @@ void autonHelpers::loadFromMatchloader(vex::distance* distSensor, float idleDist
     vex::wait(postWait, vex::msec);
 }
 
-void autonHelpers::pistonDelay(vex::digital_out* piston, float xTarget, bool XorY, bool dir) {
-    pistonParams.push_back(pistonDelayParams(piston, xTarget, XorY, dir));
+void autonHelpers::pistonDelay(vex::digital_out* piston, float xTarget, bool XorY, bool dir, bool state) {
+    pistonParams.push_back(pistonDelayParams(piston, xTarget, XorY, dir, state));
     autonHelperThreads.push_back(vex::thread(pistonDelayThread, &pistonParams.back()));
 }
 
@@ -52,25 +52,107 @@ void autonHelpers::pistonDelayThread(void* voidParams) {
     pistonDelayParams* params = static_cast<pistonDelayParams*>(voidParams);
     if(params->XorY) {
         if(params->direction) {
-            while(PIDs::Localizer->getPose().x < params->target) {
+            while(PIDs::Localizer->getPos().x < params->target) {
                 vex::this_thread::sleep_for(5);
             }
         } else {
-            while(PIDs::Localizer->getPose().x > params->target) {
+            while(PIDs::Localizer->getPos().x > params->target) {
                 vex::this_thread::sleep_for(5);
             }
         }
     } else {
         if(params->direction) {
-            while(PIDs::Localizer->getPose().y < params->target) {
+            while(PIDs::Localizer->getPos().y < params->target) {
                 vex::this_thread::sleep_for(5);
             }
         } else{
-            while(PIDs::Localizer->getPose().y > params->target) {
-                vex::this_thread::sleep_for(100);
+            while(PIDs::Localizer->getPos().y > params->target) {
+                vex::this_thread::sleep_for(5);
             }
         }
     }
-    std::cout << "e" << std::endl;
-    params->piston->set(!params->piston->value());
+    params->piston->set(params->state);
+}
+
+void autonHelpers::LidarReset(lidar xLidar, bool xWall, lidar yLidar, bool yWall, bool debug) {
+    float xDist = xLidar.sensor->objectDistance(vex::inches);
+    float yDist = yLidar.sensor->objectDistance(vex::inches);
+    const float headingDeg = PIDs::Localizer->getPos().theta;
+    const float headingRad = utils::degToRad(headingDeg);
+    // X-facing lidar calculations
+    const float relThetaX = xLidar.relSensorPos.theta;
+    const float relThetaX_rad = utils::degToRad(relThetaX);
+    const float xMeasured = xLidar.sensor->objectDistance(vex::inches);
+    const float xOffset = (xLidar.relSensorPos.x * cos(headingRad)) + (xLidar.relSensorPos.y * sin(headingRad));
+    float xRotated = relThetaX+headingDeg;
+    while(xRotated < -45) xRotated += 90;
+    while(xRotated > 45) xRotated -= 90;
+    const float xComponent = cos(utils::degToRad(xRotated)) * (xMeasured + xOffset);
+    const float estimatedX = (xWall ? 144.0f-xComponent : 0.0f + xComponent);
+
+    const float relThetaY = yLidar.relSensorPos.theta;
+    const float relThetaY_rad = utils::degToRad(relThetaY);
+    const float yMeasured = yLidar.sensor->objectDistance(vex::inches);
+    const float yOffset = (yLidar.relSensorPos.y * cos(headingRad)) + (yLidar.relSensorPos.x * sin(headingRad));
+    float yRotated = relThetaY+headingDeg;
+    while(yRotated < -45) yRotated += 90;
+    while(yRotated > 45) yRotated -= 90;
+    const float yComponent = cos(utils::degToRad(yRotated)) * (yMeasured - yOffset);
+    const float estimatedY = (yWall ? 144.0f - yComponent : 0.0f + yComponent);
+
+    if (debug){
+
+        std::cout << "=====Lidar Reset=====" << std::endl;
+        std::cout << "headingDeg: " << headingDeg << ", headingRad: " << headingRad << std::endl;
+        std::cout << "xVals: " << std::endl;
+        std::cout << "relThetaX: " << relThetaX << ", relThetaX_rad: " << relThetaX_rad << std::endl;
+        std::cout << "xMeasured: " << xMeasured << ", xOffset: " << xOffset << std::endl;
+        std::cout << "xRotated: " << xRotated << ", xComponent: " << xComponent << std::endl;
+        std::cout << "estimatedX: " << estimatedX << std::endl;
+        std::cout << "yVals: " << std::endl;
+        std::cout << "relThetaY: " << relThetaY << ", relThetaY_rad: " << relThetaY_rad << std::endl;
+        std::cout << "yMeasured: " << yMeasured << ", yOffset: " << yOffset << std::endl;
+        std::cout << "yRotated: " << yRotated << ", yComponent: " << yComponent << std::endl;
+        std::cout << "estimatedY: " << estimatedY << std::endl;
+        std::cout << "=====================" << std::endl;
+    }
+
+    PIDs::Localizer->setPos({estimatedX, estimatedY, headingDeg});
+    while(PIDs::Localizer->currentPosMutex.try_lock() == false) {
+        vex::this_thread::sleep_for(5);
+    }
+    PIDs::Localizer->currentPosMutex.unlock();
+    vex::task::sleep(100);
+}
+
+void autonHelpers::barrierFullCross(){
+    IntakeManager.intakeSet = intakeValues::intake;
+    PIDs::leftDrive->spin(vex::fwd, 8, vex::volt);
+    PIDs::rightDrive->spin(vex::fwd, 8, vex::volt);
+    vex::task::sleep(125);
+    while(PIDs::imu->roll(vex::degrees) > -5) vex::task::sleep(5);
+    std::cout << "Roll: " << PIDs::imu->roll(vex::degrees) << std::endl;
+    vex::task::sleep(75);
+    while(PIDs::imu->roll(vex::degrees) < 1) vex::task::sleep(5);
+    std::cout << "Roll: " << PIDs::imu->roll(vex::degrees) << std::endl;
+    PIDs::leftDrive->spin(vex::fwd, 12, vex::volt);
+    PIDs::rightDrive->spin(vex::fwd, 12, vex::volt);
+    while(PIDs::imu->roll(vex::degrees) > 0) vex::task::sleep(5);
+    std::cout << "Roll: " << PIDs::imu->roll(vex::degrees) << std::endl;
+    while(PIDs::imu->roll(vex::degrees) > -5) vex::task::sleep(5);
+    // tongue.set(true);
+    std::cout << "Roll: " << PIDs::imu->roll(vex::degrees) << std::endl;
+    while(PIDs::imu->roll(vex::degrees) < -1) vex::task::sleep(5);
+    std::cout << "Roll: " << PIDs::imu->roll(vex::degrees) << std::endl;
+    while(PIDs::imu->roll(vex::degrees) > 1) vex::task::sleep(5);
+    std::cout << "Roll: " << PIDs::imu->roll(vex::degrees) << std::endl;
+    PIDs::leftDrive->stop(vex::brakeType::hold);
+    PIDs::rightDrive->stop(vex::brakeType::hold);
+    vex::task::sleep(250);
+    tongue.set(false);
+    PIDs::leftDrive->spin(vex::fwd, 12, vex::volt);
+    PIDs::rightDrive->spin(vex::fwd, 12, vex::volt);
+    vex::task::sleep(550);
+    PIDs::leftDrive->stop(vex::brakeType::hold);
+    PIDs::rightDrive->stop(vex::brakeType::hold);
 }

@@ -6,23 +6,27 @@
 #include "config.h"
 class autonHelpers {
     public:
-        static void loadFromMatchloader(vex::distance* distSensor, float idleDist, colorSorter* sorter, bool color, int timeout, int postWait);
-        static void pistonDelay(vex::digital_out* piston, float xTarget, bool XorY, bool dir);
-        static colorSorter initSorter(vex::optical* colorSensor, float minB, float maxB, float minR, float maxR);
-        static void initLocal(float x, float y, float heading);
-    private:
-        struct pistonDelayParams {
+            struct pistonDelayParams {
             vex::digital_out* piston;
             float target;
             bool XorY;
             bool direction;
-            pistonDelayParams(vex::digital_out* p, float t, bool XorY, bool dir) : 
+            bool state;
+            pistonDelayParams(vex::digital_out* p, float t, bool XorY, bool dir, bool state) : 
                 piston(p), 
                 target(t), 
                 XorY(XorY), 
-                direction(dir) {}
+                direction(dir),
+                state(state) {}
         };
+        static void loadFromMatchloader(vex::distance* distSensor, float idleDist, colorSorter* sorter, bool color, int timeout, int postWait);
+        static void pistonDelay(vex::digital_out* piston, float xTarget, bool XorY, bool dir, bool state);
+        static colorSorter initSorter(vex::optical* colorSensor, float minB, float maxB, float minR, float maxR);
+        static void initLocal(float x, float y, float heading);
+        static void LidarReset(lidar xLidar, bool xWall, lidar yLidar, bool yWall, bool debug);
+        static void barrierFullCross();
         static std::vector<vex::thread> autonHelperThreads;
         static std::vector<pistonDelayParams> pistonParams;
+    private:
         static void pistonDelayThread(void* params);
 };

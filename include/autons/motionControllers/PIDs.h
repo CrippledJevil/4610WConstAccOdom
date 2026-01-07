@@ -1,6 +1,6 @@
 #pragma once
 #include "vex.h"
-#include "autons/localizer/localizer.h"
+#include "autons/localizer/odom.h"
 #include <iostream>
 #include <vector>
 namespace PIDs{
@@ -29,9 +29,9 @@ namespace PIDs{
     extern vex::motor_group* leftDrive;
     extern vex::motor_group* rightDrive;
     extern vex::inertial* imu;
-    extern localizer* Localizer;
+    extern odom* Localizer;
 
-    void init(vex::motor_group* left, vex::motor_group* right, vex::inertial* inertialSensor, localizer* loc, float timeoutVal);
+    void init(vex::motor_group* left, vex::motor_group* right, vex::inertial* inertialSensor, odom* loc, float timeoutVal);
     void initDrive(float kp, float ki, float kd, float precision, float stoppingTime, float headingScale);
     void initTurn(float tkp, float tki, float tkd, float tprecision, float tstoppingTime);
     void initPure(float bkP, float btKp, float minLook, float maxLook, float kLook, float tStep, float maxt);
