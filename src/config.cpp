@@ -13,6 +13,9 @@ drive Drive = drive(&leftDrive, &rightDrive, &Controller, 1.0f, 1.0f, 5.0f, 5.0f
 /*          Intake Modes           */
 /*---------------------------------*/
 
+modifierToggle ScoreHeight = modifierToggle(Controller.ButtonY, false);
+modifierToggle MidScoreSpeed = modifierToggle(Controller.ButtonLeft, true);
+
 // Intake parameters: vector of motorVal(speed, motor), vector of pneumaticVal(value, piston), control button
 // If adding more modes, remember to add them to the intakeMgr initialization below and the Enum in config.h, LEAVE STOP MODE LAST
 
@@ -40,7 +43,7 @@ intakeSetting Outtake(
     &Controller.ButtonL2
 );
 
-intakeSetting Scoring(
+intakeSetting TopScoring(
     {
         {motorVal(100.0f, bottomStage600)},
         {motorVal(100.0f, bottomStage)},
@@ -49,7 +52,10 @@ intakeSetting Scoring(
     {
         {pneumaticVal(true, hood)},
     },
-    &Controller.ButtonR2
+    &Controller.ButtonR2,
+    {
+        modifierVal(true, ScoreHeight)
+    }
 );
 
 intakeSetting Midscoring(
@@ -61,32 +67,27 @@ intakeSetting Midscoring(
     {
         {pneumaticVal(true, hood)},
     },
-    &Controller.ButtonR2
+    &Controller.ButtonR2,
+    {
+        modifierVal(false, ScoreHeight),
+        modifierVal(true, MidScoreSpeed)
+    }
 );
 
-// intakeSetting Midscoring(
-//     {
-//         {motorVal(100.0f, bottomStage600)},
-//         {motorVal(35.0f, bottomStage)},
-//         {motorVal(7.5f, topStage)}
-//     },
-//     {
-//         {pneumaticVal(true, hood)},
-//     },
-//     &Controller.ButtonR2
-// );
-
-
-intakeSetting Colorsort(
+intakeSetting SlowMidScoring(
     {
-        {motorVal(75.0f, bottomStage600)},
-        {motorVal(100.0f, bottomStage)},
-        {motorVal(100.0f, topStage)}
+        {motorVal(100.0f, bottomStage600)},
+        {motorVal(35.0f, bottomStage)},
+        {motorVal(7.5f, topStage)}
     },
     {
-        {pneumaticVal(false, hood)}
+        {pneumaticVal(true, hood)},
     },
-    &Controller.ButtonL1
+    &Controller.ButtonR2,
+    {
+        modifierVal(false, ScoreHeight),
+        modifierVal(false, MidScoreSpeed)
+    }
 );
 
 intakeSetting Stop(
@@ -97,10 +98,10 @@ intakeSetting Stop(
     },
     {
     },
-    &Controller.ButtonA
+    nullptr
 );
 
-intakeSetting intakeBottom(
+intakeSetting IntakeBottom(
     {
         {motorVal(100.0f, bottomStage600)},
         {motorVal(0.0f, bottomStage)},
@@ -112,7 +113,7 @@ intakeSetting intakeBottom(
     nullptr
 );
 
-intakeSetting outtakeBottom(
+intakeSetting OuttakeBottom(
     {
         {motorVal(-60.0f, bottomStage600)},
         {motorVal(-100.0f, bottomStage)},
@@ -128,24 +129,17 @@ intakeSetting outtakeBottom(
 /*         Intake Manager          */
 /*---------------------------------*/
 
-//Color Sort
-colorSorter ColorSort = colorSorter(&colorSortIntake, 150, 300, 10, 50);
-
-intakeMgr IntakeManager = intakeMgr(
+IntakeMgr IntakeManager = IntakeMgr(
     {
         Intake,
         Outtake,
-        Scoring,
+        TopScoring,
         Midscoring,
-        Colorsort,
-        intakeBottom,
-        outtakeBottom,
-        Stop,
-    },
-    &ColorSort,
-    true,
-    1000,
-    &colorSortFlap
+        SlowMidScoring,
+        IntakeBottom,
+        OuttakeBottom,
+        Stop
+    }
 );
 
 /*---------------------------------*/
@@ -155,7 +149,6 @@ intakeMgr IntakeManager = intakeMgr(
 pistonToggle LiftToggle = pistonToggle(&lift, &Controller.ButtonY);
 pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonRight);
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
-pistonToggle ColorSortFlapToggle = pistonToggle(&colorSortFlap, &Controller.ButtonX, true);
 pistonToggle RakeToggle = pistonToggle(&rake, &Controller.ButtonDown);
 
 /*---------------------------------*/

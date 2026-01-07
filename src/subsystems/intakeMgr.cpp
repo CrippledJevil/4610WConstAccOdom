@@ -1,67 +1,72 @@
 #include "subsystems/intakeMgr.h"
 
-void intakeMgr::intakeSpinner(void* params){
-    intakeMgr* Manager = static_cast<intakeMgr*>(params);
+void IntakeMgr::startDriverIntakeControl(){
+    driverIntakeControlThread = vex::thread(&IntakeMgr::driverIntakeControlLoop, this);
+}
+
+void IntakeMgr::intakeControlLoop(void* arg){
+    IntakeMgr* This = static_cast<IntakeMgr*>(arg);
+    intakeSetting currentSetting = This->intakeModes[This->intakeSet];
+    std::vector<motorVal> motorSettings = currentSetting.motorSettings;
+    std::vector<pneumaticVal> pneumaticSettings = currentSetting.pneumaticSettings;
+    bool currentState;
     while(true){
-        intakeSetting toSpin = Manager->intakeSettings[Manager->intakeSet];
-        if(Manager->intakeSet==intakeValues::topScoring&&!lift.value()) toSpin = Manager->intakeSettings[intakeValues::midScoring];
-        for(int i = 0; i < toSpin.speeds.size(); i++){
-            toSpin.speeds[i].motor->spin(vex::fwd, utils::toVolt(toSpin.speeds[i].motorSpeed), vex::volt);
+        currentSetting = This->intakeModes[This->intakeSet];
+        for(int i = 0; i < motorSettings.size(); i++){
+            motorSettings[i].motorPtr->spin(vex::fwd, utils::toVolt(motorSettings[i].speed), vex::volt);
         }
-        // Handle pistons with verification
-        for(int i = 0; i < toSpin.pistons.size(); i++){
-            if(toSpin.pistons[i].pneumatic != nullptr){
-                bool currentState = toSpin.pistons[i].pneumatic->value();
-                if(currentState != toSpin.pistons[i].pneumaticValue) {
-                    toSpin.pistons[i].pneumatic->set(toSpin.pistons[i].pneumaticValue);
-                    // Add a small delay after changing piston state
-                    vex::task::sleep(5);
+        for(int i = 0; i < pneumaticSettings.size(); i++){
+            currentState = pneumaticSettings[i].pistonPtr->value();
+            if(currentState != pneumaticSettings[i].value) pneumaticSettings[i].pistonPtr->set(pneumaticSettings[i].value);
+        }
+        vex::this_thread::sleep_for(5);
+    }
+}
+
+void IntakeMgr::driverIntakeControlLoop(void* arg){
+    IntakeMgr* This = static_cast<IntakeMgr*>(arg);
+    std::vector<intakeSetting> validIntakeModes;
+    while(true){
+        for(int i = 0; i < This->intakeModes.size(); i++){
+            if(This->intakeModes[i].controlButton != nullptr){
+                if(This->intakeModes[i].controlButton->pressing()){
+                    validIntakeModes.push_back(This->intakeModes[i]);
                 }
             }
         }
-        vex::task::sleep(5);
-    }
-}
-
-void intakeMgr::driverIntakeMgr(void* params){
-    intakeMgr* Manager = static_cast<intakeMgr*>(params);
-    while(true){
-        for(int i = 0; i < Manager->intakeSettings.size(); i++){
-            if(Manager->intakeSettings[i].Button != nullptr && Manager->intakeSettings[i].Button->pressing()){
-                Manager->intakeSet = static_cast<intakeValues>(i);
-                goto end;
+        if(validIntakeModes.empty()){
+            This->intakeSet = This->intakeModes.size() - 1; //Set to Stop
+        }
+        else if(validIntakeModes.size() == 1){
+            findAndSetIntakeMode(validIntakeModes[0], This);
+        }
+        else{
+            for(int i = 0; i < validIntakeModes.size(); i++){
+                bool allModifiersMatch = true;
+                std::vector<modifierVal> modifiers = validIntakeModes[i].modifierSettings;
+                for(int j = 0; j < modifiers.size(); j++){
+                    if(modifiers[j].togglePtr->isActive != modifiers[j].value){
+                        allModifiersMatch = false;
+                        break;
+                    }
+                }
+                if(allModifiersMatch){
+                    findAndSetIntakeMode(validIntakeModes[i], This);
+                    break;
+                }
             }
         }
-        Manager->intakeSet = intakeValues::stop;
-        end:
-        vex::task::sleep(5);
+        validIntakeModes.clear();
+        vex::this_thread::sleep_for(5);
     }
 }
 
-void intakeMgr::colorSortTask(void* params){
-    intakeMgr* Manager = static_cast<intakeMgr*>(params);
-    if(Manager->colorSort != nullptr) Manager->colorSort->startDetecting();
-    else return;
-    while(true){
-        if(Manager->intakeSet != intakeValues::colorSort){
-            vex::task::sleep(5);
-            continue;
+void IntakeMgr::findAndSetIntakeMode(intakeSetting mode, void* arg){
+    IntakeMgr* This = static_cast<IntakeMgr*>(arg);
+    for(int i = 0; i < This->intakeModes.size(); i++){
+        if(&mode == &This->intakeModes[i]){
+            This->intakeSet = i;
+            break;
         }
-        if(Manager->team&&Manager->colorSort->isBlue()){
-            Manager->colorSortPiston->set(false);
-            vex::task::sleep(Manager->waitMs);
-            continue;
-        } 
-        if(!Manager->team&&Manager->colorSort->isRed()){
-            Manager->colorSortPiston->set(false);
-            vex::task::sleep(Manager->waitMs);
-            continue;
-        }
-        Manager->colorSortPiston->set(true);
-        vex::task::sleep(5);
     }
-}
-
-void intakeMgr::startDriveControl(){
-    intakeSpin = new vex::thread(driverIntakeMgr, this);
 }

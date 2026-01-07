@@ -39,7 +39,6 @@ void autonHelpers::loadFromMatchloader(vex::distance* distSensor, float idleDist
         }
         if(colorBad) break;
     }
-    IntakeManager.intakeSet = intakeValues::colorSort;
     vex::wait(postWait, vex::msec);
 }
 
@@ -126,7 +125,7 @@ void autonHelpers::LidarReset(lidar xLidar, bool xWall, lidar yLidar, bool yWall
 }
 
 void autonHelpers::barrierFullCross(){
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = 0;
     PIDs::leftDrive->spin(vex::fwd, 8, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, 8, vex::volt);
     vex::task::sleep(125);

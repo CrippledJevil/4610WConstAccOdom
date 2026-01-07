@@ -23,7 +23,6 @@ vex::motor topStage = vex::motor(vex::PORT10, vex::ratio18_1, false);
 //Pneumatics
 vex::digital_out hood = vex::digital_out(Brain.ThreeWirePort.A);
 vex::digital_out lift = vex::digital_out(Brain.ThreeWirePort.G);
-vex::digital_out colorSortFlap = vex::digital_out(Brain.ThreeWirePort.F);
 vex::digital_out tongue = vex::digital_out(Brain.ThreeWirePort.E);
 vex::digital_out wing = vex::digital_out(Brain.ThreeWirePort.H);
 vex::digital_out rake = vex::digital_out(Brain.ThreeWirePort.B);

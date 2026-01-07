@@ -13,7 +13,10 @@
 
 extern drive Drive;
 
-extern intakeMgr IntakeManager;
+extern modifierToggle ScoreHeight;
+extern modifierToggle MidScoreSpeed;
+
+extern IntakeMgr IntakeManager;
 
 extern pistonToggle WingToggle;
 extern pistonToggle TongueToggle;

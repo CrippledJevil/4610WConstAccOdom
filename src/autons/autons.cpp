@@ -1,6 +1,18 @@
 #include "autons/autons.h"
 using namespace PIDs;
 
+//helper enum
+enum IntakeModes{
+    intake=0,
+    outtake=1,
+    topScoring=2,
+    midScoring=3,
+    slowMidScoring=4,
+    intakeBottom=5,
+    outtakeBottom=6,
+    stop=7
+};
+
 void testing(bool teamColor) {
     PIDs::Localizer->setPos({0,0,0});
     PIDs::Localizer->startTracking();
@@ -13,7 +25,7 @@ void LeftSide72(bool teamColor) {
     colorSorter tongueSorter = autonHelpers::initSorter(&colorSortTongue, 150, 255, 5, 30);
     PIDs::Localizer->setPos({65,28,123.5});
     PIDs::Localizer->startTracking();
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     lift.set(false);
     autonHelpers::pistonDelay(&tongue, 57.5, true, false, true);
     driveToPoint({49.5, 46}, 5, 80, 100, 10000, true, false, false);
@@ -22,9 +34,9 @@ void LeftSide72(bool teamColor) {
     PIDs::leftDrive->spin(vex::fwd, -0.5, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -0.5, vex::volt);
     vex::task::sleep(250);
-    IntakeManager.intakeSet = intakeValues::midScoring;
+    IntakeManager.intakeSet = midScoring;
     vex::task::sleep(400);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     Point2d pathToMatchloadOne[4] = {{60, 60}, {56, 46}, {18, 40}, {18, 18}};
     followBezier(pathToMatchloadOne, 10, 60, 75, 10000, 0.8, 0, 20, 25, false, false, false);
     turnToAngle(270, 5, 100, 600, true, false, false);
@@ -37,11 +49,11 @@ void LeftSide72(bool teamColor) {
     driveToPoint({34, 55}, 10, 75, 100, 750, true, true);
     turnToAngle(270, 10, 75, 300, true, false);
     tongue.set(false);
-    IntakeManager.intakeSet = intakeValues::topScoring;
+    IntakeManager.intakeSet = topScoring;
     PIDs::leftDrive->spin(vex::fwd, -3, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -3, vex::volt);
     vex::task::sleep(1400);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     std::cout << "auton Time: " << t.time(vex::msec) << " ms" << std::endl;
     PIDs::headingScale = 6.0f;
     driveToPoint({24, 24}, 10, 85, 100, 5000, false, false);
@@ -61,14 +73,14 @@ void newRightSide72(bool teamColor) {
     colorSortFlap.set(true);
     lift.set(true);
     autonHelpers::initLocal(80.5, 26, 56.5);
-    IntakeManager.intakeSet = intakeValues::intakebottom;
+    IntakeManager.intakeSet = intakeBottom;
     driveToPoint({92.5, 44.5}, 10, 85, 100, 1000, true, false );
     turnToAngle(135, 5, 75, 1000, true, false);
     tongue.set(false);
     driveToPoint({81, 52}, 10, 85, 0, 700, true, false);
-    IntakeManager.intakeSet = intakeValues::outtakebottom;
+    IntakeManager.intakeSet = outtakeBottom;
     vex::this_thread::sleep_for(1300);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     Point2d pathToMatchloader[4] = {{84, 60}, {95, 47}, {106, 28}, {134, 28}};
     followBezier(pathToMatchloader, 10, 100, 100, 1200, 0.81, 0, 20, 25, true, true);
     tongue.set(true);
@@ -79,18 +91,18 @@ void newRightSide72(bool teamColor) {
     // vex::task::sleep(400);
     PIDs::leftDrive->stop();
     PIDs::rightDrive->stop();
-    IntakeManager.intakeSet = intakeValues::outtakebottom;
+    IntakeManager.intakeSet = outtakeBottom;
     vex::this_thread::sleep_for(350);
-    IntakeManager.intakeSet = intakeValues::intakebottom;
+    IntakeManager.intakeSet = intakeBottom;
     hood.set(true);
     driveToPoint({114, 52}, 10, 55, 100, 900, true, true);
     turnToAngle(270, 10, 75, 400, true, false);
     tongue.set(false);
-    IntakeManager.intakeSet = intakeValues::topScoring;
+    IntakeManager.intakeSet = topScoring;
     PIDs::leftDrive->spin(vex::fwd, -3, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -3, vex::volt);
     vex::task::sleep(1200);
-    IntakeManager.intakeSet = intakeValues::stop;
+    IntakeManager.intakeSet = stop;
     std::cout << "Auton Time: " << t.time(vex::msec) << " ms" << std::endl;
     driveToPoint({115, 40}, 10, 85, 100, 800, false, false);
     turnToAngle(120, 5, 100, 1000, true, false, false);
@@ -109,15 +121,15 @@ void RightSide72(bool teamColor) {
     colorSortFlap.set(true);
     lift.set(true);
     autonHelpers::initLocal(90.5, 22.25, 80);
-    IntakeManager.intakeSet = intakeValues::intakebottom;
+    IntakeManager.intakeSet = intakeBottom;
     driveToPoint({96, 46}, 10, 85, 100, 1000, true, false );
     driveToPoint({97, 48.5}, 10, 40, 100, 200, true, true);
     turnToAngle(135, 5, 75, 1000, true, false);
     tongue.set(false);
     driveToPoint({74.5, 45.5}, 10, 85, 0, 700, true, false);
-    IntakeManager.intakeSet = intakeValues::outtakebottom;
+    IntakeManager.intakeSet = outtakeBottom;
     vex::this_thread::sleep_for(1100);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     driveToPoint({123, 28}, 10, 100, 100, 1200, true, true);
     tongue.set(true);
     driveToPoint({123, 28}, 10, 90, 100, 900, true, true);
@@ -130,14 +142,14 @@ void RightSide72(bool teamColor) {
     // vex::task::sleep(400);
     PIDs::leftDrive->stop();
     PIDs::rightDrive->stop();
-    IntakeManager.intakeSet = intakeValues::outtake;
+    IntakeManager.intakeSet = outtake;
     vex::this_thread::sleep_for(350);
-    IntakeManager.intakeSet = intakeValues::intakebottom;
+    IntakeManager.intakeSet = intakeBottom;
     hood.set(true);
     driveToPoint({123, 52}, 10, 90, 20, 1000, true, true);
     turnToAngle(270, 10, 75, 600, true, false);
     tongue.set(false);
-    IntakeManager.intakeSet = intakeValues::topScoring;
+    IntakeManager.intakeSet = topScoring;
     PIDs::leftDrive->spin(vex::fwd, -3, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -3, vex::volt);
     vex::task::sleep(1200);
@@ -163,7 +175,7 @@ void RightSideRush(bool teamColor) {
     colorSortFlap.set(true);
     lift.set(true);
     autonHelpers::initLocal(80.5, 26, 56.5);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     driveToPoint({92.5, 44.5}, 10, 85, 100, 1000, true, false );
     turnToAngle(135, 5, 75, 1000, false, false);
     driveToPoint({112, 24}, 10, 100, 100, 2000, false, true);
@@ -181,14 +193,14 @@ void RightSideRush(bool teamColor) {
     driveToPoint({115, 52}, 10, 55, 100, 900, true, true);
     turnToAngle(270, 10, 75, 400, true, false);
     tongue.set(false);
-    IntakeManager.intakeSet = intakeValues::topScoring;
+    IntakeManager.intakeSet = topScoring;
     PIDs::leftDrive->spin(vex::fwd, -3, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -3, vex::volt);
     vex::task::sleep(1600);
     PIDs::leftDrive->spin(vex::fwd, 6, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, 6, vex::volt);
     vex::task::sleep(200);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     PIDs::leftDrive->spin(vex::fwd, -4, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -4, vex::volt);
     std::cout << "Auton Time: " << t.time(vex::msec) << " ms" << std::endl;
@@ -201,15 +213,15 @@ void Solo339(bool teamColor) {
     colorSortFlap.set(true);
     lift.set(true);
     autonHelpers::initLocal(90.5, 22.25, 80);
-    IntakeManager.intakeSet = intakeValues::intakebottom;
+    IntakeManager.intakeSet = intakeBottom;
     driveToPoint({96, 46}, 10, 90, 100, 850, true, false);
     driveToPoint({97, 48.5}, 10, 50, 100, 200, true, true);
     turnToAngle(135, 5, 85, 800, true, false);
     tongue.set(false);
     driveToPoint({74.5, 45.5}, 10, 90, 0, 700, true, false);
-    IntakeManager.intakeSet = intakeValues::outtakebottom;
+    IntakeManager.intakeSet = outtakeBottom;
     vex::this_thread::sleep_for(950);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     driveToPoint({122, 28}, 10, 100, 100, 1200, true, true);
     tongue.set(true);
     driveToPoint({122, 28}, 10, 90, 100, 900, true, true);
@@ -222,14 +234,14 @@ void Solo339(bool teamColor) {
     // vex::task::sleep(400);
     PIDs::leftDrive->stop();
     PIDs::rightDrive->stop();
-    IntakeManager.intakeSet = intakeValues::outtake;
+    IntakeManager.intakeSet = outtake;
     vex::this_thread::sleep_for(350);
-    IntakeManager.intakeSet = intakeValues::intakebottom;
+    IntakeManager.intakeSet = intakeBottom;
     hood.set(true);
     driveToPoint({124, 52}, 10, 90, 20, 1000, true, true);
     turnToAngle(270, 10, 85, 300, true, false);
     tongue.set(false);
-    IntakeManager.intakeSet = intakeValues::topScoring;
+    IntakeManager.intakeSet = topScoring;
     PIDs::leftDrive->spin(vex::fwd, -3, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -3, vex::volt);
     vex::task::sleep(900);
@@ -245,12 +257,12 @@ void Solo339(bool teamColor) {
     PIDs::leftDrive->spin(vex::fwd, -5.5, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -5.5, vex::volt);
     lift.set(false);
-    IntakeManager.intakeSet = intakeValues::midScoring;
+    IntakeManager.intakeSet = midScoring;
     std::cout << "Auton Time: " << t.time(vex::msec) << " ms" << std::endl;
     while(t.time(vex::msec) < 15000) {
         vex::this_thread::sleep_for(5);
     }
-    IntakeManager.intakeSet = intakeValues::stop;
+    IntakeManager.intakeSet = stop;
     // Autonomous code for Right Side 72-point routine
 }
 
@@ -260,7 +272,7 @@ void Solo13(bool teamColor){
     PIDs::Localizer->setPos({90,19.75,0});
     PIDs::Localizer->startTracking();
     colorSorter tongueSorter = autonHelpers::initSorter(&colorSortTongue, 150, 255, 5, 30);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     driveToPoint({115.25, 19.75}, 10, 85, 100, 950, true, false, false);
     turnToAngle(270, 5, 75, 600, true, false, false);
     tongue.set(true);
@@ -273,7 +285,7 @@ void Solo13(bool teamColor){
     PIDs::leftDrive->stop();
     PIDs::rightDrive->stop();
     driveToPoint({118, 42}, 10, 80, 100, 900, true, true, false);
-    IntakeManager.intakeSet = intakeValues::topScoring;
+    IntakeManager.intakeSet = topScoring;
     turnToAngle(270, 5, 100, 300, true, false, false);
     PIDs::leftDrive->spin(vex::fwd, -4, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -4, vex::volt);
@@ -285,7 +297,7 @@ void Solo13(bool teamColor){
     autonHelpers::pistonDelay(&tongue, 45, false, true, true);
     Point2d pathToRightThree[4] = {{114, 38}, {114, 32}, {113, 26}, {108, 26}};
     followBezier(pathToRightThree, 10, 60, 50, 900, 1.0, 0, 20, 40, false, false, false);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     turnToPoint({95, 49}, 5, 100, 800, true, false, false);
     driveToPoint({87, 57}, 10, 90, 100, 400, true, false, false);
     vex::task::sleep(100);
@@ -296,11 +308,11 @@ void Solo13(bool teamColor){
     driveToPoint({38.5, 47.5}, 10, 100, 100, 900, true, false, false);
     turnToAngle(222, 5, 100, 500, true, false, false);
     driveToPoint({69, 69}, 10, 75, 100, 600, true, true, false);
-    IntakeManager.intakeSet = intakeValues::midScoring;
+    IntakeManager.intakeSet = midScoring;
     PIDs::leftDrive->spin(vex::fwd, -1, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -1, vex::volt);
     vex::task::sleep(950);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     std::cout << "Auton Time: " << t.time(vex::msec) << " ms" << std::endl;
     Point2d pathToLeftMatchload[4] = {{60, 60}, {54, 44}, {23, 26}, {21, 18}};
     followBezier(pathToLeftMatchload, 10, 60, 30, 10000, 1.1, 0, 40, 3, true, false, false);
@@ -315,7 +327,7 @@ void Solo13(bool teamColor){
     driveToPoint({26.5, 60}, 25, 90, 100, 900, true, true);
     turnToAngle(270, 10, 75, 200, true, false);
     tongue.set(false);
-    IntakeManager.intakeSet = intakeValues::topScoring;
+    IntakeManager.intakeSet = topScoring;
     PIDs::leftDrive->spin(vex::fwd, -4.5, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -4.5, vex::volt);
     std::cout << "Auton Time: " << t.time(vex::msec) << " ms" << std::endl;
@@ -325,7 +337,7 @@ void Skills(bool teamColor) {
     vex::timer t;
     PIDs::Localizer->setPos({65,28,123.5});
     PIDs::Localizer->startTracking();
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     lift.set(false);
     autonHelpers::pistonDelay(&tongue, 57.5, true, false, true);
     driveToPoint({47.5, 48}, 5, 80, 100, 10000, true, false, false);
@@ -336,9 +348,9 @@ void Skills(bool teamColor) {
     driveToPoint({65, 65}, 25, 35, 0, 950, false, true, false);
     PIDs::leftDrive->spin(vex::fwd, -0.5, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -0.5, vex::volt);
-    IntakeManager.intakeSet = intakeValues::midScoring;
+    IntakeManager.intakeSet = midScoring;
     vex::task::sleep(175);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     Point2d pathToMatchloadOne[4] = {{60, 60}, {46, 46}, {16.5, 30}, {16.5, 18}};
     followBezier(pathToMatchloadOne, 10, 60, 75, 10000, 0.8, 0, 20, 10, false, false, false);
     turnToAngle(270, 5, 100, 600, true, false, false);
@@ -361,13 +373,13 @@ void Skills(bool teamColor) {
     turnToAngle(90, 5, 100, 1100, true, false, false);
     autonHelpers::LidarReset(leftL, false, frontL, true, false);
     driveToPoint({22, 96}, 10, 65, 100, 1000, false, true, false);
-    IntakeManager.intakeSet = intakeValues::topScoring;
+    IntakeManager.intakeSet = topScoring;
     PIDs::leftDrive->spin(vex::fwd, -2, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -2, vex::volt);
     vex::task::sleep(1500);
     tongue.set(true);
     turnToAngle(90, 5, 100, 700, true, false, false);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     driveToPoint({21, 154}, 10, 40, 100, 2100, false, false, false);
     PIDs::leftDrive->spin(vex::fwd, 1, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, 1, vex::volt);
@@ -379,14 +391,14 @@ void Skills(bool teamColor) {
     driveToPoint({20, 100}, 10, 50, 100, 1000, false, true, false);
     tongue.set(false);
     lift.set(true);
-    IntakeManager.intakeSet = intakeValues::topScoring;
+    IntakeManager.intakeSet = topScoring;
     PIDs::leftDrive->spin(vex::fwd, -4, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -4, vex::volt);
     vex::task::sleep(1000);
     PIDs::leftDrive->spin(vex::fwd, 3, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, 3, vex::volt);
     vex::task::sleep(500);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     PIDs::leftDrive->spin(vex::fwd, -3, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -3, vex::volt);
     vex::task::sleep(500);
@@ -399,7 +411,7 @@ void Skills(bool teamColor) {
     turnToAngle(0, 5, 100, 1000, true, false, false);
     autonHelpers::LidarReset(frontL, true, leftL, true, false);
     std::cout << "auton Time: " << t.time(vex::msec) << " ms" << std::endl;
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     lift.set(false);
     driveToPoint({105, 115}, 10, 85, 100, 5000, true, true);
     turnToAngle(315, 5, 100, 1000, true, false, false);
@@ -409,18 +421,18 @@ void Skills(bool teamColor) {
     driveToPoint({72, 72}, 10, 40, 0, 1000, true, true);
     PIDs::leftDrive->spin(vex::fwd, 1, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, 1, vex::volt);
-    IntakeManager.intakeSet = intakeValues::topScoring;
+    IntakeManager.intakeSet = topScoring;
     vex::task::sleep(200);
     PIDs::leftDrive->stop();
     PIDs::rightDrive->stop();
     vex::task::sleep(1200);
-    IntakeManager.intakeSet = intakeValues::stop;
+    IntakeManager.intakeSet = stop;
     Point2d pathToMatchloadTwo[4] = {{90, 90}, {98, 104}, {125, 120}, {125, 140}};
     followBezier(pathToMatchloadTwo, 10, 55, 40, 10000, 0.9, 0, 20, 12, false, false, false);
     hood.set(false);
     turnToAngle(90, 5, 100, 600, true, false, false);
     driveToPoint({120, 147}, 10, 50, 0, 1600, true, false, false);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     PIDs::leftDrive->spin(vex::fwd, 1, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, 1, vex::volt);
     vex::task::sleep(2100);
@@ -441,14 +453,14 @@ void Skills(bool teamColor) {
     PIDs::leftDrive->spin(vex::fwd, -6, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -6, vex::volt);
     vex::task::sleep(1000);
-    IntakeManager.intakeSet = intakeValues::topScoring;
+    IntakeManager.intakeSet = topScoring;
     PIDs::leftDrive->spin(vex::fwd, -2, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -2, vex::volt);
     vex::task::sleep(1500);
     lift.set(true);
     PIDs::Localizer->setPos({24,99,90});
     tongue.set(true);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     turnToAngle(90, 5, 100, 700, true, false, false);
     driveToPoint({24, 158}, 10, 40, 60, 1200, false, false, false);
     PIDs::leftDrive->spin(vex::fwd, 1, vex::volt);
@@ -461,14 +473,14 @@ void Skills(bool teamColor) {
     driveToPoint({20, 100}, 10, 60, 100, 1000, false, true, false);
     tongue.set(false);
     lift.set(true);
-    IntakeManager.intakeSet = intakeValues::topScoring;
+    IntakeManager.intakeSet = topScoring;
     PIDs::leftDrive->spin(vex::fwd, -4, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -4, vex::volt);
     vex::task::sleep(1000);
     Point2d pathToRedPark[4] = {{20, 110}, {10, 130}, {39, 145}, {62, 145}};
     followBezier(pathToRedPark, 10, 55, 55, 10000, 1.1, 0, 20, 12.5, true, false, false);
     turnToAngle(5, 5, 100, 1000, true, false, false);
-    IntakeManager.intakeSet = intakeValues::intake;
+    IntakeManager.intakeSet = intake;
     PIDs::leftDrive->spin(vex::fwd, 8, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, 8, vex::volt);
     vex::task::sleep(125);

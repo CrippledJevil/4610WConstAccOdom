@@ -1,74 +1,58 @@
-#pragma once
 #include "vex.h"
-#include <vector>
-#include <iostream>
 #include "utils.h"
-#include "subsystems/colorSort.h"
-#include "devices.h"
+#include <vector>
 
-enum intakeValues {
-    intake = 0,
-    outtake = 1,
-    topScoring = 2,
-    midScoring = 3,
-    colorSort = 4,
-    intakebottom = 5,
-    outtakebottom = 6,
-    stop = 7
+struct modifierToggle{
+    const vex::controller::button* buttonPtr;
+    bool isActive;
+    modifierToggle(const vex::controller::button& button, bool active) : buttonPtr(&button), isActive(active) {}
+    modifierToggle(const vex::controller::button& button) : buttonPtr(&button), isActive(false) {}
+    modifierToggle() : buttonPtr(nullptr), isActive(false) {}
+};
+
+struct modifierVal{
+    modifierToggle* togglePtr;
+    bool value;
+    modifierVal(bool val, modifierToggle& toggle) : value(val), togglePtr(&toggle) {}
 };
 
 struct motorVal{
-    float motorSpeed;
-    vex::motor* motor;
-    motorVal(float s, vex::motor& m) :
-        motorSpeed(s),
-        motor(&m)
-        {};
+    float speed;
+    vex::motor* motorPtr;
+    motorVal(float spd, vex::motor& motor) : speed(spd), motorPtr(&motor) {}
 };
 
 struct pneumaticVal{
-    bool pneumaticValue;
-    vex::digital_out* pneumatic;
-    pneumaticVal(bool v, vex::digital_out& p) :
-        pneumaticValue(v),
-        pneumatic(&p)
-        {};
+    bool value;
+    vex::digital_out* pistonPtr;
+    pneumaticVal(bool val, vex::digital_out& piston) : value(val), pistonPtr(&piston) {}
 };
 
 struct intakeSetting{
-    std::vector<motorVal> speeds;
-    std::vector<pneumaticVal> pistons;
-    const vex::controller::button* Button;
-    intakeSetting(std::vector<motorVal> s, std::vector<pneumaticVal> p, const vex::controller::button* b) :
-        speeds(s),
-        pistons(p),
-        Button(b)
-        {};
+    std::vector<motorVal> motorSettings;
+    std::vector<pneumaticVal> pneumaticSettings;
+    const vex::controller::button* controlButton;
+    std::vector<modifierVal> modifierSettings;
+    intakeSetting(std::vector<motorVal> motors, std::vector<pneumaticVal> pneumatics, const vex::controller::button* button, std::vector<modifierVal> modifiers)
+        : motorSettings(motors), pneumaticSettings(pneumatics), controlButton(button), modifierSettings(modifiers) {}
+    intakeSetting(std::vector<motorVal> motors, std::vector<pneumaticVal> pneumatics, const vex::controller::button* button)
+        : motorSettings(motors), pneumaticSettings(pneumatics), controlButton(button), modifierSettings({}) {}
+    intakeSetting(std::vector<motorVal> motors, std::vector<pneumaticVal> pneumatics)
+        : motorSettings(motors), pneumaticSettings(pneumatics), controlButton(nullptr), modifierSettings({}) {}
 };
 
-class intakeMgr{
+class IntakeMgr{
     public:
-        std::vector<intakeSetting> intakeSettings;
-        vex::thread* intakeSpin;
-        vex::thread* colorSortThread;
-        colorSorter* colorSort;
-        vex::digital_out* colorSortPiston;
-        intakeValues intakeSet;
-        bool team;
-        int waitMs;
-        static void intakeSpinner(void* params);
-        static void driverIntakeMgr(void* params);
-        static void colorSortTask(void* params);
-        void startDriveControl();
-        void colorSortTask();
-        intakeMgr(std::vector<intakeSetting> i, colorSorter* colorSorter, bool team, int waitMs, vex::digital_out* colorSortPiston) :
-            intakeSettings(i),
-            colorSort(colorSorter),
-            intakeSet(intakeValues::stop),
-            waitMs(waitMs),
-            team(team),
-            colorSortPiston(colorSortPiston)
-            {
-                intakeSpin = new vex::thread(intakeSpinner, this);
-            };
+        IntakeMgr(std::vector<intakeSetting> modes) : intakeModes(modes) {
+            intakeControlThread = vex::thread(&IntakeMgr::intakeControlLoop, this);
+        };
+        void startDriverIntakeControl();
+        int intakeSet = intakeModes.size()-1; //Default to Stop
+    private:
+        std::vector<intakeSetting> intakeModes;
+        vex::thread intakeControlThread;
+        vex::thread driverIntakeControlThread;
+        static void intakeControlLoop(void* arg);
+        static void driverIntakeControlLoop(void* arg);
+        static void findAndSetIntakeMode(intakeSetting mode, void* arg);
 };
