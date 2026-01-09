@@ -149,7 +149,7 @@ IntakeMgr IntakeManager = IntakeMgr(
 pistonToggle LiftToggle = pistonToggle(&lift, &Controller.ButtonY);
 pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonRight);
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
-pistonToggle RakeToggle = pistonToggle(&rake, &Controller.ButtonDown);
+pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonDown);
 
 /*---------------------------------*/
 /*            Odom Pods            */

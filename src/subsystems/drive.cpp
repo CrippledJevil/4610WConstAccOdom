@@ -29,9 +29,13 @@ void drive::driveLoopCodeTank(void* params){
 }
 
 void drive::startDriveControlTank(){
+    leftDrive->setStopping(vex::coast);
+    rightDrive->setStopping(vex::coast);
     driveLoop = vex::thread(driveLoopCodeTank, this);
 }
 
 void drive::startDriveControlSplit(){
+    leftDrive->setStopping(vex::coast);
+    rightDrive->setStopping(vex::coast);
     driveLoop = vex::thread(driveLoopCodeSplit, this);
 }

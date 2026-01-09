@@ -60,7 +60,6 @@ void LeftSide72(bool teamColor) {
     turnToAngle(230, 5, 100, 1000, true, false, false);
     driveToPoint({33.5, 40}, 10, 40, 0, 1000, true, true);
     turnToAngle(270, 5, 100, 1000, true, false, false);
-    rake.set(true);
     driveToPoint({24, 59}, 10, 40, 0, 1200, true, true);
     while(t.time(vex::msec)<13000)vex::task::sleep(5);
     turnToAngle(180, 5, 100, 1000);
@@ -70,7 +69,6 @@ void newRightSide72(bool teamColor) {
     vex::timer t;
     colorSorter tongueSorter = autonHelpers::initSorter(&colorSortTongue, 150, 255, 5, 30);
     autonHelpers::pistonDelay(&tongue, 35, false, true, true);
-    colorSortFlap.set(true);
     lift.set(true);
     autonHelpers::initLocal(80.5, 26, 56.5);
     IntakeManager.intakeSet = intakeBottom;
@@ -118,7 +116,6 @@ void RightSide72(bool teamColor) {
     vex::timer t;
     colorSorter tongueSorter = autonHelpers::initSorter(&colorSortTongue, 150, 255, 5, 30);
     autonHelpers::pistonDelay(&tongue, 35, false, true, true);
-    colorSortFlap.set(true);
     lift.set(true);
     autonHelpers::initLocal(90.5, 22.25, 80);
     IntakeManager.intakeSet = intakeBottom;
@@ -158,7 +155,6 @@ void RightSide72(bool teamColor) {
     turnToAngle(utils::angleBetweenPoints(PIDs::Localizer->getPos(), {113, 40}), 5, 100, 500, true, false);
     driveToPoint({113, 40}, 10, 90, 100, 500, true, false);
     turnToAngle(83, 5, 100, 800, true, false);
-    rake.set(true);
     PIDs::leftDrive->spin(vex::fwd, 4.5, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, 4.5, vex::volt);
     vex::task::sleep(1400);
@@ -172,7 +168,6 @@ void RightSideRush(bool teamColor) {
     vex::timer t;
     colorSorter tongueSorter = autonHelpers::initSorter(&colorSortTongue, 150, 255, 5, 30);
     autonHelpers::pistonDelay(&tongue, 35, false, true, true);
-    colorSortFlap.set(true);
     lift.set(true);
     autonHelpers::initLocal(80.5, 26, 56.5);
     IntakeManager.intakeSet = intake;
@@ -210,7 +205,6 @@ void Solo339(bool teamColor) {
     vex::timer t;
     colorSorter tongueSorter = autonHelpers::initSorter(&colorSortTongue, 150, 255, 5, 30);
     autonHelpers::pistonDelay(&tongue, 35, false, true, true);
-    colorSortFlap.set(true);
     lift.set(true);
     autonHelpers::initLocal(90.5, 22.25, 80);
     IntakeManager.intakeSet = intakeBottom;

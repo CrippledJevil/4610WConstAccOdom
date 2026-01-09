@@ -22,7 +22,6 @@ extern pistonToggle WingToggle;
 extern pistonToggle TongueToggle;
 extern pistonToggle LiftToggle;
 extern pistonToggle ColorSortFlapToggle;
-extern pistonToggle RakeToggle;
 
 extern autonSelector AutonSelector;
 

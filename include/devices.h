@@ -22,8 +22,6 @@ extern vex::digital_out hood;
 extern vex::digital_out lift;
 extern vex::digital_out wing;
 extern vex::digital_out tongue;
-extern vex::digital_out colorSortFlap;
-extern vex::digital_out rake;
 
 extern vex::rotation vertical;
 extern vex::rotation horizontal;

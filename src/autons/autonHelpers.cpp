@@ -139,7 +139,6 @@ void autonHelpers::barrierFullCross(){
     while(PIDs::imu->roll(vex::degrees) > 0) vex::task::sleep(5);
     std::cout << "Roll: " << PIDs::imu->roll(vex::degrees) << std::endl;
     while(PIDs::imu->roll(vex::degrees) > -5) vex::task::sleep(5);
-    // tongue.set(true);
     std::cout << "Roll: " << PIDs::imu->roll(vex::degrees) << std::endl;
     while(PIDs::imu->roll(vex::degrees) < -1) vex::task::sleep(5);
     std::cout << "Roll: " << PIDs::imu->roll(vex::degrees) << std::endl;
