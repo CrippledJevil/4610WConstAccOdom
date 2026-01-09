@@ -147,7 +147,6 @@ IntakeMgr IntakeManager = IntakeMgr(
 /*---------------------------------*/
 
 pistonToggle LiftToggle = pistonToggle(&lift, &Controller.ButtonY);
-pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonRight);
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
 pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonDown);
 

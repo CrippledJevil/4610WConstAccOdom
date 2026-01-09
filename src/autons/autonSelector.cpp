@@ -5,7 +5,6 @@ std::vector<std::string> splitBySpaceRegex(const std::string& input) {
     std::sregex_token_iterator it(input.begin(), input.end(), space_regex, -1);
     std::sregex_token_iterator end;
     std::vector<std::string> tokens(it, end);
-
     return tokens;
 }
 

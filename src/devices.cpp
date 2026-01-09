@@ -3,6 +3,7 @@
 //Controller and Brain
 vex::controller Controller = vex::controller();
 vex::brain Brain = vex::brain();
+
 //Drivetrain Motors
 vex::motor L1 = vex::motor(vex::PORT4, vex::ratio6_1, true);
 vex::motor L2 = vex::motor(vex::PORT6, vex::ratio6_1, false);
@@ -39,10 +40,5 @@ vex::distance backDistance = vex::distance(vex::PORT12);
 vex::distance leftDistance = vex::distance(vex::PORT5);
 vex::distance rightDistance = vex::distance(vex::PORT3);
 
-//Intake Lidars
-vex::distance bottomIntakeLidar = vex::distance(vex::PORT20);
-vex::distance topIntakeLidar = vex::distance(vex::PORT18);
-
 //Intake Color sensors
-vex::optical colorSortIntake = vex::optical(vex::PORT21);
 vex::optical colorSortTongue = vex::optical(vex::PORT14);

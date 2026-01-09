@@ -1,3 +1,4 @@
+#pragma once
 #include "vex.h"
 #include "utils.h"
 #include <algorithm>
@@ -9,6 +10,9 @@ struct modifierToggle{
     modifierToggle(const vex::controller::button& button, bool active) : buttonPtr(&button), isActive(active) {}
     modifierToggle(const vex::controller::button& button) : buttonPtr(&button), isActive(false) {}
     modifierToggle() : buttonPtr(nullptr), isActive(false) {}
+    bool operator ==(const modifierToggle& other) const {
+        return (buttonPtr == other.buttonPtr) && (isActive == other.isActive);
+    }
 };
 
 struct modifierVal{
@@ -16,7 +20,7 @@ struct modifierVal{
     bool value;
     modifierVal(bool val, modifierToggle& toggle) : value(val), togglePtr(&toggle) {}
     bool operator ==(const modifierVal& other) const {
-        return (togglePtr->buttonPtr == other.togglePtr->buttonPtr) && (value == other.value);
+        return (togglePtr == other.togglePtr) && (value == other.value);
     }
 };
 
@@ -56,10 +60,11 @@ class IntakeMgr{
                     driverModifiers.push_back(*(modes[i].modifierSettings[j].togglePtr));
                 }
             }
+            intakeSet = intakeModes.empty() ? 0 : static_cast<int>(intakeModes.size()) - 1;
             intakeControlThread = vex::thread(&IntakeMgr::intakeControlLoop, this);
         };
         void startDriverIntakeControl();
-        int intakeSet = intakeModes.size()-1; //Default to Stop
+        int intakeSet; //Default to Stop (initialized in ctor)
     private:
         std::vector<intakeSetting> intakeModes;
         std::vector<modifierToggle> driverModifiers;
