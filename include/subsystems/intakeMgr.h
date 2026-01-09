@@ -1,5 +1,6 @@
 #include "vex.h"
 #include "utils.h"
+#include <algorithm>
 #include <vector>
 
 struct modifierToggle{
@@ -14,6 +15,9 @@ struct modifierVal{
     modifierToggle* togglePtr;
     bool value;
     modifierVal(bool val, modifierToggle& toggle) : value(val), togglePtr(&toggle) {}
+    bool operator ==(const modifierVal& other) const {
+        return (togglePtr->buttonPtr == other.togglePtr->buttonPtr) && (value == other.value);
+    }
 };
 
 struct motorVal{
@@ -44,15 +48,26 @@ struct intakeSetting{
 class IntakeMgr{
     public:
         IntakeMgr(std::vector<intakeSetting> modes) : intakeModes(modes) {
+            for(int i = 0; i < modes.size(); i++){
+                if(modes[i].modifierSettings.empty()) continue;
+                for(int j = 0; j < modes[i].modifierSettings.size(); j++){
+                    if(modes[i].modifierSettings[j].togglePtr->buttonPtr == nullptr) continue;
+                    if(std::find(driverModifiers.begin(), driverModifiers.end(), *(modes[i].modifierSettings[j].togglePtr)) != driverModifiers.end()) continue;
+                    driverModifiers.push_back(*(modes[i].modifierSettings[j].togglePtr));
+                }
+            }
             intakeControlThread = vex::thread(&IntakeMgr::intakeControlLoop, this);
         };
         void startDriverIntakeControl();
         int intakeSet = intakeModes.size()-1; //Default to Stop
     private:
         std::vector<intakeSetting> intakeModes;
+        std::vector<modifierToggle> driverModifiers;
         vex::thread intakeControlThread;
         vex::thread driverIntakeControlThread;
+        std::vector<vex::thread> intakeModifierThreads;
         static void intakeControlLoop(void* arg);
         static void driverIntakeControlLoop(void* arg);
+        static void intakeModifierLoop(void* arg);
         static void findAndSetIntakeMode(intakeSetting mode, void* arg);
 };

@@ -1,6 +1,6 @@
 TODO LIST:
 
 Kalman lidar+odom
-fix intakemgr
 autonSelector rewrite
 implement newton iteration on beziers
+fix bezier reverse heading issue

@@ -1,6 +1,7 @@
 #include "subsystems/intakeMgr.h"
 
 void IntakeMgr::startDriverIntakeControl(){
+    for(int i = 0; i < driverModifiers.size(); i++) intakeModifierThreads.push_back(vex::thread(&IntakeMgr::intakeModifierLoop, &driverModifiers[i]));
     driverIntakeControlThread = vex::thread(&IntakeMgr::driverIntakeControlLoop, this);
 }
 
@@ -68,5 +69,16 @@ void IntakeMgr::findAndSetIntakeMode(intakeSetting mode, void* arg){
             This->intakeSet = i;
             break;
         }
+    }
+}
+
+void IntakeMgr::intakeModifierLoop(void* arg){
+    modifierToggle* toggle = static_cast<modifierToggle*>(arg);
+    while (true) {
+        if (toggle->buttonPtr->pressing()) {
+            toggle->isActive = !toggle->isActive;
+            while(toggle->buttonPtr->pressing()) vex::this_thread::sleep_for(5);
+        }
+        vex::this_thread::sleep_for(5);
     }
 }
