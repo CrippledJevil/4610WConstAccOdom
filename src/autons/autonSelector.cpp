@@ -9,9 +9,9 @@ std::vector<std::string> splitBySpaceRegex(const std::string& input) {
 }
 
 //modify text wrapping to wrap at the spaces
-void autonSelector::drawButton(float x, float y, const char* label, bool selected) {
+void autonSelector::drawButton(float x, float y, const char* label, const char* color) {
     Brain->Screen.setPenColor(black);
-    Brain->Screen.setFillColor(selected ? green : grey);
+    Brain->Screen.setFillColor(color);
     Brain->Screen.drawRectangle(x, y, 100, 100);
     const float charWidth = 10;
     const int charsPerLine = floor(100/charWidth)-1;
@@ -39,52 +39,45 @@ void autonSelector::runAuton() {
     autons[autonChoice](teamColor);
 }
 
-void autonSelector::runSelector() {
+void autonSelector::drawButtons(int selectedIndex) {
     Brain->Screen.clearScreen(teamColor ? red : blue);
     Brain->Screen.setFont(vex::fontType::mono20);
     for(int i = 0; i < 7; i++) {
-        float x = (i % 4) * (100 + gap) + gap;
-        float y = floor(i / 4) * (100 + gap) + gap;
-        drawButton(x, y, i < autonCount ? autonLabels[i] : (char *)" ");
+        float x = (i % buttonCols) * (buttonSize + gap) + gap;
+        float y = floor(i / buttonCols) * (buttonSize + gap) + gap;
+        drawButton(x, y, i < autonCount ? autonLabels[i] : (char *)" ", (i == selectedIndex) ? green : grey);
     }
-    drawButton((7 % 4) * (100 + gap) + gap, floor(7 / 4) * (100 + gap) + gap, (teamColor ? "Blue" : "Red"));
+    drawButton(3 * (buttonSize + gap) + gap, buttonSize + (gap * 2), (teamColor ? "Blue" : "Red"), (teamColor ? blue : red));
+}
+
+void autonSelector::runSelector() {
+    Brain->Screen.clearScreen(red);
+    selecting = true;
+    Brain->Screen.setFont(vex::fontType::mono20);
+    drawButtons(autonChoice);
+    int x;
+    int y;
+    float bx;
+    float by;
+    bool buttonFound = false;
     while(selecting) {
-        int x;
-        int y;
-        float bx;
-        float by;
-        bool buttonFound = false;
         if(Brain->Screen.pressing()) {
             x = Brain->Screen.xPosition();
             y = Brain->Screen.yPosition();
             buttonFound = false;
             for(int i = 0; i < 7; i++) {
-                bx = (i % 4) * (100 + gap) + gap;
-                by = floor(i / 4) * (100 + gap) + gap;
-                if(x >= bx && x <= bx + 100 && y >= by && y <= by + 100) {
-                    drawButton((autonChoice % 4) * (100 + gap) + gap, floor(autonChoice / 4) * (100 + gap) + gap, autonChoice < autonCount ? autonLabels[autonChoice] : (char *)" ", false);
+                bx = (i % buttonCols) * (buttonSize + gap) + gap;
+                by = floor(i / buttonCols) * (buttonSize + gap) + gap;
+                if(x >= bx && x <= bx + buttonSize && y >= by && y <= by + buttonSize) {
                     autonChoice = i;
-                    drawButton(bx, by, i < autonCount ? autonLabels[i] : (char *)" ", true);
-                    // std::cout << "Selected Auton: " << autonLabels[autonChoice] << std::endl;
+                    drawButtons(i);
                     buttonFound = true;
                     break;
                 }
             }
-            if(!buttonFound) {
-                bx = (7 % 4) * (100 + gap) + gap;
-                by = floor(7 / 4) * (100 + gap) + gap;
-                if(x >= bx && x <= bx + 100 && y >= by && y <= by + 100) {
-                    buttonFound = true;
-                    teamColor = !teamColor;
-                    Brain->Screen.clearScreen(teamColor ? red : blue);
-                    for(int i = 0; i < 7; i++) {
-                        float x = (i % 4) * (100 + gap) + gap;
-                        float y = floor(i / 4) * (100 + gap) + gap;
-                        drawButton(x, y, i < autonCount ? autonLabels[i] : (char *)" ", i == autonChoice);
-                        // std::cout << "Color: " << (teamColor ? "red" : "blue") << std::endl;
-                    }    drawButton((7 % 4) * (100 + gap) + gap, floor(7 / 4) * (100 + gap) + gap, (teamColor ? "Blue" : "Red"));
-                drawButton((7 % 4) * (100 + gap) + gap, floor(7 / 4) * (100 + gap) + gap, (teamColor ? "Blue" : "Red"));
-                }
+            if(!buttonFound && x >= 3 * (buttonSize + gap) + gap && x <= 4 * (buttonSize + gap) && y >= buttonSize + (gap * 2) && y <= (buttonSize + gap)*2) {
+                teamColor = !teamColor;
+                drawButtons(autonChoice);
             }
             while(Brain->Screen.pressing()) {
                 vex::this_thread::sleep_for(20);

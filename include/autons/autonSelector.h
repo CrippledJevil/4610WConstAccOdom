@@ -15,7 +15,9 @@ class autonSelector {
         const char* white = "#FFFFFF";
         const char* black = "#000000";
         const char* green = "#44FF44";
-        const int gap = 16;
+        const int buttonSize = 100;
+        const int buttonCols = 4;
+        const int gap = std::floor(480 - (buttonCols * buttonSize) / (buttonCols + 1));
         char** autonLabels;
         bool selecting = true;
         void (**autons)(bool);
@@ -23,11 +25,13 @@ class autonSelector {
             Brain(b), 
             autonLabels(labels),
             autons(autons),
-            autonCount(count)
+            autonCount(count),
+            autonChoice(-1)
             {};
         void runSelector();
-        void drawButton(float x, float y, const char* label, bool selected = false);
+        void drawButton(float x, float y, const char* label, const char* color);
         void stopSelector();
         void runAuton();
+        void drawButtons(int selectedIndex);
         int autonCount;
 };
