@@ -1,6 +1,7 @@
 TODO LIST:
 
 Kalman lidar+odom
-autonSelector rewrite
+make autonSelector use getStringWidth
+implement variable button sizes + counts
 implement newton iteration on beziers
 fix bezier reverse heading issue
