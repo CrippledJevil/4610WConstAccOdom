@@ -1,7 +1,5 @@
-#include "vex.h"
-#include "config.h"
-#include "autons/autons.h"
-#include "devices.h"
+#include "main.h"
+
 using namespace vex;
 
 competition Competition;

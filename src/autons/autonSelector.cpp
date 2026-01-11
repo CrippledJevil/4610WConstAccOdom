@@ -25,7 +25,7 @@ void autonSelector::drawButton(float x, float y, const char* label, const char* 
     }
     for (int i = 0; i < (int)lines.size(); i++) {
         // center this specific line within the 100px button width
-        int charsInLine = (int)lines[i].length();
+        int charsInLine = lines[i].length();
         float offset = (100.0f - (charsInLine * charWidth)) / 2.0f;
         Brain->Screen.printAt(x + offset, y + ((i + 1) * 20), lines[i].c_str());
     }
@@ -75,7 +75,7 @@ void autonSelector::runSelector() {
                     break;
                 }
             }
-            if(!buttonFound && x >= 3 * (buttonSize + gap) + gap && x <= 4 * (buttonSize + gap) && y >= buttonSize + (gap * 2) && y <= (buttonSize + gap)*2) {
+            if(!buttonFound && x >= (buttonCols-1) * (buttonSize + gap) + gap && x <= buttonCols * (buttonSize + gap) && y >= buttonSize + (gap * 2) && y <= (buttonSize + gap)*2) {
                 teamColor = !teamColor;
                 drawButtons(autonChoice);
             }

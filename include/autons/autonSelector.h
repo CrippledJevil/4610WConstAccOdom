@@ -7,7 +7,6 @@
 class autonSelector {
     public:
         vex::brain* Brain;
-        int autonChoice = 0;
         bool teamColor = true;
         const char* red = "#FF4444";
         const char* blue = "#4444FF";
@@ -34,4 +33,5 @@ class autonSelector {
         void runAuton();
         void drawButtons(int selectedIndex);
         int autonCount;
+        int autonChoice = 0;
 };

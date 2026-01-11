@@ -18,7 +18,7 @@ struct modifierToggle{
 struct modifierVal{
     modifierToggle* togglePtr;
     bool value;
-    modifierVal(bool val, modifierToggle& toggle) : value(val), togglePtr(&toggle) {}
+    modifierVal(bool val, modifierToggle& toggle) : togglePtr(&toggle), value(val) {}
     bool operator ==(const modifierVal& other) const {
         return (togglePtr == other.togglePtr) && (value == other.value);
     }

@@ -74,8 +74,6 @@ void autonHelpers::pistonDelayThread(void* voidParams) {
 }
 
 void autonHelpers::LidarReset(lidar xLidar, bool xWall, lidar yLidar, bool yWall, bool debug) {
-    float xDist = xLidar.sensor->objectDistance(vex::inches);
-    float yDist = yLidar.sensor->objectDistance(vex::inches);
     const float headingDeg = PIDs::Localizer->getPos().theta;
     const float headingRad = utils::degToRad(headingDeg);
     // X-facing lidar calculations
