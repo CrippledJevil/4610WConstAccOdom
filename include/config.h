@@ -3,6 +3,7 @@
 #include "subsystems/pistonToggle.h"
 #include "subsystems/intakeMgr.h"
 #include "subsystems/colorSort.h"
+#include "subsystems/pistonHold.h"
 #include "autons/localizer/odom.h"
 #include "autons/localizer/lidar.h"
 #include "autons/autonSelector.h"
@@ -18,10 +19,10 @@ extern modifierToggle MidScoreSpeed;
 
 extern IntakeMgr IntakeManager;
 
-extern pistonToggle WingToggle;
+// extern pistonToggle WingToggle;
+extern pistonHold WingToggle;
 extern pistonToggle TongueToggle;
 extern pistonToggle LiftToggle;
-extern pistonToggle ColorSortFlapToggle;
 
 extern autonSelector AutonSelector;
 
