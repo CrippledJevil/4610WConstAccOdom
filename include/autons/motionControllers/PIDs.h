@@ -38,5 +38,5 @@ namespace PIDs{
     void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, float tout = timeout, bool final = false, bool reverse = false, bool debug = false);
     void turnToAngle(float angle, float minSpeed, float maxSpeed, float tout = timeout, bool final = false, bool wrongWay = false, bool debug = false);
     void turnToPoint(Point2d pos, float minSpeed, float maxSpeed, float tout = timeout, bool final = false, bool wrongWay = false, bool debug = false);
-    void followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMaxSpeed, float tout, float tMax = maxt, float minLook = minLookahead, float maxLook = maxLookahead, float kLookAhead = kLook, bool final = false, bool reverse = false, bool debug = false);
+    void followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMaxSpeed, float tout, float tMax = maxt, float tMin = 1.0, float minLook = minLookahead, float maxLook = maxLookahead, float kLookAhead = kLook, bool final = false, bool reverse = false, bool debug = false);
 }

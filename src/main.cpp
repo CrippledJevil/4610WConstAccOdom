@@ -23,7 +23,7 @@ void pre_auton(void) {
   int calibTime = 0;
   Controller.Screen.setCursor(1,1);
   Controller.Screen.print("Calibrating IMU");
-  while(calibTime < 2000) {
+  while(calibTime < 500) {
     calibTime = 0;
     initTime = vex::timer::system();
     while(imu.isCalibrating()) {
@@ -31,6 +31,7 @@ void pre_auton(void) {
     }
     calibTime = vex::timer::system() - initTime;
   }
+  Controller.Screen.clearScreen();
   Controller.Screen.setCursor(2,1);
   Controller.Screen.print("IMU Calibrated!");
   cordThread = vex::thread(controllerCords);
@@ -42,15 +43,16 @@ void pre_auton(void) {
 }
 
 void autonomous(void) {
-  RightSideRush(false);
+  Skills(false);
 }
 
 void usercontrol(void) {
+  Odometry.startTracking();
   Drive.startDriveControlSplit();
   IntakeManager.startDriverIntakeControl();
   LiftToggle.startDriveControl();
   TongueToggle.startDriveControl();
-  WingToggle.startDriveControl();
+  WingHold.startDriveControl();
   while (1) {
     wait(100, msec);
   }

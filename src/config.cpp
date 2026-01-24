@@ -33,7 +33,7 @@ intakeSetting Intake(
 
 intakeSetting Outtake(
     {
-        {motorVal(-100.0f, bottomStage600)},
+        {motorVal(-80.0f, bottomStage600)},
         {motorVal(-100.0f, bottomStage)},
         {motorVal(-100.0f, topStage)}
     },
@@ -50,7 +50,7 @@ intakeSetting TopScoring(
         {motorVal(100.0f, topStage)}
     },
     {
-        {pneumaticVal(true, hood)},
+        pneumaticVal(true, hood),
     },
     &Controller.ButtonR2,
     {
@@ -65,7 +65,7 @@ intakeSetting Midscoring(
         {motorVal(85.0f, topStage)}
     },
     {
-        {pneumaticVal(true, hood)},
+        pneumaticVal(true, hood),
     },
     &Controller.ButtonR2,
     {
@@ -77,7 +77,7 @@ intakeSetting Midscoring(
 intakeSetting SlowMidScoring(
     {
         {motorVal(100.0f, bottomStage600)},
-        {motorVal(35.0f, bottomStage)},
+        {motorVal(30.0f, bottomStage)},
         {motorVal(7.5f, topStage)}
     },
     {
@@ -148,7 +148,7 @@ IntakeMgr IntakeManager = IntakeMgr(
 
 pistonToggle LiftToggle = pistonToggle(&lift, &Controller.ButtonY);
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
-pistonHold WingToggle = pistonHold(&wing, &Controller.ButtonDown);
+pistonHold WingHold = pistonHold(&wing, &Controller.ButtonDown, true);
 
 /*---------------------------------*/
 /*            Odom Pods            */
@@ -191,7 +191,7 @@ void (*autonFunctions[])(bool) = {
     &RightSideRush
 };
 
-autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions, 5);
+autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions, 8);
 
 /*---------------------------------*/
 /*           PID Values            */
@@ -216,7 +216,7 @@ float pureBTK = 3.5f;
 float pureMinLookahead = 0.0f; //inches
 float pureMaxLookahead = 20.0f; //inches
 float pureKLook = 20.0f;
-float tStep = 0.01f;
+float tStep = 0.001f;
 float tMax = 0.95f;
 /*---------------------------------*/
 /*           END OF FILE           */

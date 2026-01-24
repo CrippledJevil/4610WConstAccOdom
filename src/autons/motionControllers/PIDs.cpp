@@ -197,6 +197,14 @@ void turnToAngle(float angle, float minSpeed, float maxSpeed, float tout, bool f
         // Set motor voltages
         PIDs::leftDrive->spin(vex::fwd, utils::toVolt(-turnOut), vex::volt);
         PIDs::rightDrive->spin(vex::fwd, utils::toVolt(turnOut), vex::volt);
+        if(debug){
+            std::cout << "===============================" << std::endl;
+            std::cout << "Current Angle: " << PIDs::imu->heading() << " Target Angle: " << targetAngle << " Angle Error: " << angleError << std::endl;
+            std::cout << "Current Position: X: " << currentPos.x << " Y: " << currentPos.y << std::endl;
+            std::cout << "tP: " << tP << " tI: " << tI << " tD: " << tD << std::endl;
+            std::cout << "Turn Output: " << turnOut << std::endl;
+            std::cout << "atPosTime: " << atPosTime << " Time: " << timer.time(vex::msec) << std::endl;
+        }
         vex::this_thread::sleep_for(5);
     }
     if (final){

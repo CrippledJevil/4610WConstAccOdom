@@ -16,7 +16,7 @@ class autonSelector {
         const char* green = "#44FF44";
         const int buttonSize = 100;
         const int buttonCols = 4;
-        const int gap = std::floor(480 - (buttonCols * buttonSize) / (buttonCols + 1));
+        const int gap = std::floor(12);
         char** autonLabels;
         bool selecting = true;
         void (**autons)(bool);

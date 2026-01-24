@@ -20,7 +20,7 @@ extern modifierToggle MidScoreSpeed;
 extern IntakeMgr IntakeManager;
 
 // extern pistonToggle WingToggle;
-extern pistonHold WingToggle;
+extern pistonHold WingHold;
 extern pistonToggle TongueToggle;
 extern pistonToggle LiftToggle;
 

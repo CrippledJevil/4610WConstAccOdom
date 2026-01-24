@@ -2,6 +2,7 @@
 #include "vex.h"
 #include "utils.h"
 #include "devices.h"
+#include <iostream>
 #include <cmath>
 
 class adaptiveQuadrature{
@@ -61,5 +62,6 @@ class odom{
         void setPos(Pose2d pos);
         Pose2d getPos();
         void startTracking();
+        static void updateTest(void* params);
         static void update(void* params);
 };

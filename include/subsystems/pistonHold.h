@@ -1,5 +1,6 @@
 #pragma once
 #include "vex.h"
+#include <iostream>
 
 class pistonHold
 {

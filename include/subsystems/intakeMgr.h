@@ -3,6 +3,7 @@
 #include "utils.h"
 #include <algorithm>
 #include <vector>
+#include <iostream>
 
 struct modifierToggle{
     const vex::controller::button* buttonPtr;
@@ -28,12 +29,18 @@ struct motorVal{
     float speed;
     vex::motor* motorPtr;
     motorVal(float spd, vex::motor& motor) : speed(spd), motorPtr(&motor) {}
+    bool operator ==(const motorVal& other) const {
+        return (speed == other.speed) && (motorPtr == other.motorPtr);
+    }
 };
 
 struct pneumaticVal{
     bool value;
     vex::digital_out* pistonPtr;
     pneumaticVal(bool val, vex::digital_out& piston) : value(val), pistonPtr(&piston) {}
+    bool operator ==(const pneumaticVal& other) const {
+        return (value == other.value) && (pistonPtr == other.pistonPtr);
+    }
 };
 
 struct intakeSetting{
@@ -47,6 +54,12 @@ struct intakeSetting{
         : motorSettings(motors), pneumaticSettings(pneumatics), controlButton(button), modifierSettings({}) {}
     intakeSetting(std::vector<motorVal> motors, std::vector<pneumaticVal> pneumatics)
         : motorSettings(motors), pneumaticSettings(pneumatics), controlButton(nullptr), modifierSettings({}) {}
+    bool operator ==(const intakeSetting& other) const {
+        return (motorSettings == other.motorSettings) &&
+               (pneumaticSettings == other.pneumaticSettings) &&
+               (controlButton == other.controlButton) &&
+               (modifierSettings == other.modifierSettings);
+    }
 };
 
 class IntakeMgr{

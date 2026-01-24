@@ -43,8 +43,8 @@ void autonSelector::drawButtons(int selectedIndex) {
     Brain->Screen.clearScreen(teamColor ? red : blue);
     Brain->Screen.setFont(vex::fontType::mono20);
     for(int i = 0; i < 7; i++) {
-        float x = (i % buttonCols) * (buttonSize + gap) + gap;
-        float y = floor(i / buttonCols) * (buttonSize + gap) + gap;
+        float x = ((i % buttonCols) * (buttonSize + gap)) + gap;
+        float y = (floor(i / buttonCols) * (buttonSize + gap)) + gap;
         drawButton(x, y, i < autonCount ? autonLabels[i] : (char *)" ", (i == selectedIndex) ? green : grey);
     }
     drawButton(3 * (buttonSize + gap) + gap, buttonSize + (gap * 2), (teamColor ? "Blue" : "Red"), (teamColor ? blue : red));

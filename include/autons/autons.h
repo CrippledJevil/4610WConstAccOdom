@@ -17,3 +17,4 @@ extern void RightSideRush(bool teamColor);
 extern void testing(bool teamColor);
 extern void Solo13(bool teamColor);
 extern void newRightSide72(bool teamColor);
+extern void LeftSideRush(bool teamColor);

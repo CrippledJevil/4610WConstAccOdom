@@ -14,5 +14,5 @@ void pistonHold::pistonControl(void* params){
 }
 
 void pistonHold::startDriveControl(){
-    pistonControlLoop = vex::thread(pistonControl, this);
+    pistonControlLoop = vex::thread(pistonHold::pistonControl, this);
 }

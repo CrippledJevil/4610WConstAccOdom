@@ -56,7 +56,7 @@ float computeLookahead(float curvature, float minLookahead, float maxLookahead, 
     return minLookahead + (maxLookahead - minLookahead) / (1 + kL * curvature);
 }
 
-void PIDs::followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMaxSpeed, float tout, float tMax, float minLook, float maxLook, float kLookAhead, bool final, bool reverse, bool debug) {
+void PIDs::followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMaxSpeed, float tout, float tMax, float tMin, float minLook, float maxLook, float kLookAhead, bool final, bool reverse, bool debug) {
 
     float t = 0.0f;
     const float tStep = PIDs::tStep;
@@ -92,7 +92,7 @@ void PIDs::followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMa
         }
         if(searchT > tMax) {
             if (debug) std::cout << curvature << ", " << L << std::endl;
-            if(t>0.5) break;
+            if(t>tMin) break;
             driveToPoint(Path[0], 10, maxSpeed, tMaxSpeed, tout, false, reverse, debug);
             continue;
         };
@@ -111,6 +111,9 @@ void PIDs::followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMa
         // 5) Your requested speed controls:
         float forward = distance * PIDs::bkP;      // scale forward speed
         float turn    = angleError * PIDs::btKp;   // scale turn speed
+        // If driving in reverse, the turn sign must be inverted
+        // so steering still turns the robot toward the lookahead point.
+        if (reverse) turn = turn;
         // clamp speeds to motor limits
         if (reverse) forward = -forward;           // reverse direction
 
@@ -140,6 +143,7 @@ void PIDs::followBezier(Point2d* Path, float minSpeed, float maxSpeed, float tMa
         }
         vex::task::sleep(5+(55*debug));
     }
+    driveToPoint(Path[3], 10, maxSpeed, tMaxSpeed, tout, final, reverse, debug);
     std::cout << "Final Pose X: " << PIDs::Localizer->getPos().x << " Y: " << PIDs::Localizer->getPos().y << " Theta: " << PIDs::Localizer->getPos().theta << std::endl;
     leftDrive->stop(vex::brakeType::brake);
     rightDrive->stop(vex::brakeType::brake);

@@ -82,6 +82,37 @@ void odom::startTracking(){
     trackingThread = vex::thread(update, this);
 }
 
+void odom::updateTest(void* params){
+    odom* This = static_cast<odom*>(params);
+    while(true){
+        float VDelta = This->verticalPod->getDelta();
+        float HDelta = This->horizontalPod->getDelta();
+        float relDeltaV = utils::degToRad(VDelta) * This->verticalPod->wheelDiameter / 2;
+        float relDeltaH = utils::degToRad(HDelta) * This->horizontalPod->wheelDiameter / 2;
+        float deltaHeading = utils::degToRad(std::round((utils::wrapAngle180(This->inertial->heading() - This->currentPos.theta))*100)/100);
+        float VOffset = deltaHeading * This->verticalPod->offset;
+        float HOffset = deltaHeading * This->horizontalPod->offset;
+        relDeltaV = relDeltaV + VOffset;
+        relDeltaH = relDeltaH + HOffset;
+        This->currentPosMutex.lock();
+        This->currentPos.theta = This->inertial->heading();
+        float dx = relDeltaV*cos(utils::degToRad(This->currentPos.theta)) - relDeltaH*sin(utils::degToRad(This->currentPos.theta));
+        float dy = relDeltaV*sin(utils::degToRad(This->currentPos.theta)) + relDeltaH*cos(utils::degToRad(This->currentPos.theta));
+        This->currentPos.x += dx;
+        This->currentPos.y += dy;
+        This->currentPosMutex.unlock();
+        std::cout << "Odom Values:" << std::endl;
+        std::cout << "VDelta: " << VDelta << " HDelta: " << HDelta << std::endl;
+        std::cout << "relDeltaV: " << relDeltaV << " relDeltaH: " << relDeltaH << std::endl;
+        std::cout << "VOffset: " << VOffset << " HOffset: " << HOffset << std::endl;
+        std::cout << "deltaHeading: " << deltaHeading << std::endl;
+        std::cout << "dx: " << dx << " dy: " << dy << std::endl;
+        std::cout << "Final Pos - X: " << This->currentPos.x << " Y: " << This->currentPos.y << " Theta: " << This->currentPos.theta << std::endl;
+        std::cout << "------------------------" << std::endl;
+        vex::this_thread::sleep_for(50);
+    }
+}
+
 void odom::update(void* params){
     odom* This = static_cast<odom*>(params);
     while(true){
@@ -98,9 +129,9 @@ void odom::update(void* params){
         float deltaHeading = utils::degToRad(std::round((utils::wrapAngle180(imuHeading - currPose.theta))*100)/100);
         // float deltaHeading = 0;
         //Calculate the X and Y movement relative to the robot
-        float relDeltaX = deltaV + (deltaHeading * This->verticalPod->offset);
+        float relDeltaX = deltaV - (deltaHeading * This->verticalPod->offset);
         //float relDeltaX = deltaV;
-        float relDeltaY = deltaH + (deltaHeading * This->horizontalPod->offset);
+        float relDeltaY = deltaH - (deltaHeading * This->horizontalPod->offset);
         //Create a Pose2d representing the relative change in position
         Pose2d relDelta = Pose2d(relDeltaX, relDeltaY, deltaHeading);
         
@@ -136,7 +167,7 @@ void odom::update(void* params){
         //Update the global position based on the integrated values
         float dx = xQuadrature.evaluateCos(1e-8, 0, loopTime, 0) - yQuadrature.evaluateSin(1e-8, 0, loopTime, 0);
         float dy = yQuadrature.evaluateCos(1e-8, 0, loopTime, 0) + xQuadrature.evaluateSin(1e-8, 0, loopTime, 0);
-        
+        // std::cout << deltaHeading << " " << deltaV << " " << deltaH << std::endl;
         This->currentPos.x += dx;
         This->currentPos.y += dy;
         This->currentPos.theta = imuHeading;
@@ -148,6 +179,6 @@ void odom::update(void* params){
 
         This->lastRelativeDelta = relDelta;
         // Sleep for a short duration to prevent excessive CPU usage
-        vex::this_thread::sleep_for(10);
+        vex::this_thread::sleep_for(5);
     }
 }

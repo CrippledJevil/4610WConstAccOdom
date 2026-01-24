@@ -8,18 +8,18 @@ vex::brain Brain = vex::brain();
 vex::motor L1 = vex::motor(vex::PORT4, vex::ratio6_1, true);
 vex::motor L2 = vex::motor(vex::PORT6, vex::ratio6_1, false);
 vex::motor L3 = vex::motor(vex::PORT19, vex::ratio6_1, true);
-vex::motor R1 = vex::motor(vex::PORT1, vex::ratio6_1, false);
-vex::motor R2 = vex::motor(vex::PORT18, vex::ratio6_1, false);
-vex::motor R3 = vex::motor(vex::PORT9, vex::ratio6_1, true);
+vex::motor R1 = vex::motor(vex::PORT18, vex::ratio6_1, false);
+vex::motor R2 = vex::motor(vex::PORT10, vex::ratio6_1, false);
+vex::motor R3 = vex::motor(vex::PORT9, vex::ratio6_1, false);
 
 //Grouped Drive Motors
 vex::motor_group leftDrive = vex::motor_group(L1, L2, L3);
-vex::motor_group rightDrive = vex::motor_group(R1, R2, R3);
+vex::motor_group rightDrive = vex::motor_group(R1, R3);
 
 //Intake Motors
 vex::motor bottomStage600 = vex::motor(vex::PORT11, vex::ratio6_1, true);
 vex::motor bottomStage = vex::motor(vex::PORT2, vex::ratio18_1, true);
-vex::motor topStage = vex::motor(vex::PORT10, vex::ratio18_1, false);
+vex::motor topStage = vex::motor(vex::PORT12, vex::ratio18_1, false);
 
 //Pneumatics
 vex::digital_out hood = vex::digital_out(Brain.ThreeWirePort.A);
@@ -29,7 +29,7 @@ vex::digital_out wing = vex::digital_out(Brain.ThreeWirePort.B);
 
 //Pods
 vex::rotation vertical = vex::rotation(vex::PORT15);
-vex::rotation horizontal = vex::rotation(vex::PORT7);
+vex::rotation horizontal = vex::rotation(vex::PORT7, true);
 
 //Inertial
 vex::inertial imu = vex::inertial(vex::PORT8, vex::left);
