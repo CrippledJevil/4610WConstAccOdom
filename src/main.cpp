@@ -19,8 +19,14 @@ void controllerCords(){
 void pre_auton(void) {
   std::cout << "\033[2J\033[1;1H";
   std::cout <<"=============================" << std::endl;
+  std::cout << "LeftDrive temp: " << L1.temperature(vex::celsius) << " C" << std::endl;
+  std::cout << "RightDrive temp: " << R1.temperature(vex::celsius) << " C" << std::endl;
+  std::cout << "bottom temp: " << bottomStage.temperature(vex::celsius) << " C" << std::endl;
+  std::cout << "top temp: " << topStage.temperature(vex::celsius) << " C" << std::endl;
+  std::cout <<"=============================" << std::endl;
   int initTime = 0;
   int calibTime = 0;
+  hood.set(true);
   Controller.Screen.setCursor(1,1);
   Controller.Screen.print("Calibrating IMU");
   while(calibTime < 500) {
@@ -43,16 +49,17 @@ void pre_auton(void) {
 }
 
 void autonomous(void) {
-  Skills(false);
+  newSolo13(false);
 }
 
 void usercontrol(void) {
+  Odometry.setPos({0, 0, 90});
   Odometry.startTracking();
   Drive.startDriveControlSplit();
   IntakeManager.startDriverIntakeControl();
-  LiftToggle.startDriveControl();
   TongueToggle.startDriveControl();
-  WingHold.startDriveControl();
+  WingToggle.startDriveControl();
+  DescorePistake.startDriveControl();
   while (1) {
     wait(100, msec);
   }

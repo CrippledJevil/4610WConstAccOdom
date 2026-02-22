@@ -77,6 +77,8 @@ Pose2d odom::getPos(){
 void odom::startTracking(){
     verticalPod->reset();
     horizontalPod->reset();
+    leftDrive.resetPosition();
+    rightDrive.resetPosition();
     prevTime = vex::timer::systemHighResolution();
     lastLoop = 0.01;
     trackingThread = vex::thread(update, this);
@@ -101,6 +103,7 @@ void odom::updateTest(void* params){
         This->currentPos.x += dx;
         This->currentPos.y += dy;
         This->currentPosMutex.unlock();
+        std::cout << "\033[2J\033[1;1H";
         std::cout << "Odom Values:" << std::endl;
         std::cout << "VDelta: " << VDelta << " HDelta: " << HDelta << std::endl;
         std::cout << "relDeltaV: " << relDeltaV << " relDeltaH: " << relDeltaH << std::endl;
@@ -124,14 +127,16 @@ void odom::update(void* params){
         float imuHeading = This->inertial->heading();
         //Get the change in position of each sensor
         float deltaV = utils::degToRad(This->verticalPod->getDelta()) * This->verticalPod->wheelDiameter / 2;
-        //float deltaV = utils::degToRad((leftDrive.position(vex::degrees)+rightDrive.position(vex::degrees))/2 * 4/3* 3.25)/2;
-        float deltaH = utils::degToRad(This->horizontalPod->getDelta()) * This->horizontalPod->wheelDiameter / 2;
+        // float deltaV = utils::degToRad((leftDrive.position(vex::degrees)+rightDrive.position(vex::degrees))/2 * 3/4* 3.25)/2;
+        // float deltaH = utils::degToRad(This->horizontalPod->getDelta()) * This->horizontalPod->wheelDiameter / 2;
+        float deltaH = 0;
         float deltaHeading = utils::degToRad(std::round((utils::wrapAngle180(imuHeading - currPose.theta))*100)/100);
         // float deltaHeading = 0;
         //Calculate the X and Y movement relative to the robot
         float relDeltaX = deltaV - (deltaHeading * This->verticalPod->offset);
-        //float relDeltaX = deltaV;
-        float relDeltaY = deltaH - (deltaHeading * This->horizontalPod->offset);
+        // float relDeltaX = deltaV;
+        // float relDeltaY = deltaH - (deltaHeading * This->horizontalPod->offset);
+        float relDeltaY = deltaH;
         //Create a Pose2d representing the relative change in position
         Pose2d relDelta = Pose2d(relDeltaX, relDeltaY, deltaHeading);
         
@@ -179,6 +184,8 @@ void odom::update(void* params){
 
         This->lastRelativeDelta = relDelta;
         // Sleep for a short duration to prevent excessive CPU usage
-        vex::this_thread::sleep_for(5);
+        leftDrive.resetPosition();
+        rightDrive.resetPosition();
+        vex::this_thread::sleep_for(10);
     }
 }

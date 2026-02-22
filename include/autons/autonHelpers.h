@@ -24,7 +24,9 @@ class autonHelpers {
         static colorSorter initSorter(vex::optical* colorSensor, float minB, float maxB, float minR, float maxR);
         static void initLocal(float x, float y, float heading);
         static void LidarReset(lidar xLidar, bool xWall, lidar yLidar, bool yWall, bool debug);
+        static void singleWallLidarReset(lidar Lidar, bool xory, bool wall, bool debug);
         static void barrierFullCross();
+        static void allocateMem(int a);
         static std::vector<vex::thread> autonHelperThreads;
         static std::vector<pistonDelayParams> pistonParams;
     private:

@@ -42,6 +42,11 @@ void autonHelpers::loadFromMatchloader(vex::distance* distSensor, float idleDist
     vex::wait(postWait, vex::msec);
 }
 
+void autonHelpers::allocateMem(int a) {
+    pistonParams.reserve(a);
+    autonHelperThreads.reserve(a);
+}
+
 void autonHelpers::pistonDelay(vex::digital_out* piston, float xTarget, bool XorY, bool dir, bool state) {
     pistonParams.push_back(pistonDelayParams(piston, xTarget, XorY, dir, state));
     autonHelperThreads.push_back(vex::thread(pistonDelayThread, &pistonParams.back()));
@@ -80,7 +85,7 @@ void autonHelpers::LidarReset(lidar xLidar, bool xWall, lidar yLidar, bool yWall
     const float relThetaX = xLidar.relSensorPos.theta;
     const float relThetaX_rad = utils::degToRad(relThetaX);
     const float xMeasured = xLidar.sensor->objectDistance(vex::inches);
-    const float xOffset = (xLidar.relSensorPos.x * cos(headingRad)) + (xLidar.relSensorPos.y * sin(headingRad));
+    float xOffset = (xLidar.relSensorPos.x * cos(headingRad)) + (xLidar.relSensorPos.y * sin(headingRad));
     float xRotated = relThetaX+headingDeg;
     while(xRotated < -45) xRotated += 90;
     while(xRotated > 45) xRotated -= 90;
@@ -90,7 +95,7 @@ void autonHelpers::LidarReset(lidar xLidar, bool xWall, lidar yLidar, bool yWall
     const float relThetaY = yLidar.relSensorPos.theta;
     const float relThetaY_rad = utils::degToRad(relThetaY);
     const float yMeasured = yLidar.sensor->objectDistance(vex::inches);
-    const float yOffset = (yLidar.relSensorPos.y * cos(headingRad)) + (yLidar.relSensorPos.x * sin(headingRad));
+    float yOffset = (yLidar.relSensorPos.y * cos(headingRad)) + (yLidar.relSensorPos.x * sin(headingRad));
     float yRotated = relThetaY+headingDeg;
     while(yRotated < -45) yRotated += 90;
     while(yRotated > 45) yRotated -= 90;
@@ -120,6 +125,41 @@ void autonHelpers::LidarReset(lidar xLidar, bool xWall, lidar yLidar, bool yWall
     }
     PIDs::Localizer->currentPosMutex.unlock();
     vex::task::sleep(100);
+}
+
+void autonHelpers::singleWallLidarReset(lidar Lidar, bool xory, bool wall, bool debug){
+    const float headingDeg = PIDs::Localizer->getPos().theta;
+    const float headingRad = utils::degToRad(headingDeg);
+    if(xory){
+        const float relThetaX = Lidar.relSensorPos.theta;
+        const float relThetaX_rad = utils::degToRad(relThetaX);
+        const float xMeasured = Lidar.sensor->objectDistance(vex::inches);
+        float xOffset = (Lidar.relSensorPos.x * cos(headingRad)) + (Lidar.relSensorPos.y * sin(headingRad));
+        float xRotated = relThetaX+headingDeg;
+        while(xRotated < -45) xRotated += 90;
+        while(xRotated > 45) xRotated -= 90;
+        const float xComponent = cos(utils::degToRad(xRotated)) * (xMeasured + xOffset);
+        const float estimated = (wall ? 144.0f-xComponent : 0.0f + xComponent);
+        PIDs::Localizer->setPos({estimated, PIDs::Localizer->getPos().y, headingDeg});
+    }
+    else{
+        const float relThetaY = Lidar.relSensorPos.theta;
+        const float relThetaY_rad = utils::degToRad(relThetaY);
+        const float yMeasured = Lidar.sensor->objectDistance(vex::inches);
+        float yOffset = (Lidar.relSensorPos.y * cos(headingRad)) + (Lidar.relSensorPos.x * sin(headingRad));
+        float yRotated = relThetaY+headingDeg;
+        while(yRotated < -45) yRotated += 90;
+        while(yRotated > 45) yRotated -= 90;
+        const float yComponent = cos(utils::degToRad(yRotated)) * (yMeasured - yOffset);
+        const float estimated = (wall ? 144.0f - yComponent : 0.0f + yComponent);
+        PIDs::Localizer->setPos({PIDs::Localizer->getPos().x, estimated, headingDeg});
+    }
+    while(PIDs::Localizer->currentPosMutex.try_lock() == false) {
+        vex::this_thread::sleep_for(5);
+    }
+    PIDs::Localizer->currentPosMutex.unlock();
+    vex::task::sleep(100);
+
 }
 
 void autonHelpers::barrierFullCross(){
