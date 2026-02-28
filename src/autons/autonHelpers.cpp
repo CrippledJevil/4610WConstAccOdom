@@ -89,6 +89,7 @@ void autonHelpers::LidarReset(lidar xLidar, bool xWall, lidar yLidar, bool yWall
     float xRotated = relThetaX+headingDeg;
     while(xRotated < -45) xRotated += 90;
     while(xRotated > 45) xRotated -= 90;
+    xOffset = xWall ? -xOffset : xOffset;
     const float xComponent = cos(utils::degToRad(xRotated)) * (xMeasured + xOffset);
     const float estimatedX = (xWall ? 144.0f-xComponent : 0.0f + xComponent);
 
@@ -99,6 +100,7 @@ void autonHelpers::LidarReset(lidar xLidar, bool xWall, lidar yLidar, bool yWall
     float yRotated = relThetaY+headingDeg;
     while(yRotated < -45) yRotated += 90;
     while(yRotated > 45) yRotated -= 90;
+    yOffset = yWall ? -yOffset : yOffset;
     const float yComponent = cos(utils::degToRad(yRotated)) * (yMeasured - yOffset);
     const float estimatedY = (yWall ? 144.0f - yComponent : 0.0f + yComponent);
 

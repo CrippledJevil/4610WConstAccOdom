@@ -71,7 +71,7 @@ intakeSetting Midscoring(
 intakeSetting SlowMidScoring(
     {
         {motorVal(100.0f, bottomStage)},
-        {motorVal(29.0f, topStage)},
+        {motorVal(40.0f, topStage)},
     },
     {
         {pneumaticVal(true, hood)},
@@ -81,6 +81,17 @@ intakeSetting SlowMidScoring(
     {
         modifierVal(false, MidScoreSpeed)
     }
+);
+
+intakeSetting postSlowMidScore(
+    {
+        {motorVal(100.0f, bottomStage)},
+        {motorVal(-100.0f, topStage)},
+    },
+    {
+        {pneumaticVal(false, lift)}
+    },
+    nullptr
 );
 
 intakeSetting Stop(
@@ -121,7 +132,7 @@ intakeSetting OuttakeBottom(
 intakeSetting MidscoringMedium(
     {
         {motorVal(100.0f, bottomStage)},
-        {motorVal(20.0f, topStage)},
+        {motorVal(30.0f, topStage)},
     },
     {
         {pneumaticVal(false, lift)}
@@ -166,6 +177,7 @@ IntakeMgr IntakeManager = IntakeMgr(
         MidscoringMedium,
         unJam,
         soloMid,
+        postSlowMidScore,
         Stop
     }
 );
@@ -212,11 +224,11 @@ char* autonLabels[] = {
 };
 
 void (*autonFunctions[])(bool) = {
-    &newRightSide72,
-    &LeftSide72,
-    &Solo13,
-    &Skills,
-    &RightSideRush
+    &newRQuals,
+    &newLQuals,
+    &newSolo13,
+    &newSkills,
+    &rightSideHook
 };
 
 autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions, 8);

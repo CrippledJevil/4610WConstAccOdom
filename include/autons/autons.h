@@ -25,3 +25,5 @@ extern void newSolo13(bool teamColor);
 extern void leftSideHook(bool teamColor);
 extern void newLQuals(bool teamColor);
 extern void newRQuals(bool teamColor);
+extern void leftSide70(bool teamColor);
+extern void rightSide70(bool teamColor);
