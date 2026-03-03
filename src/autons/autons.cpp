@@ -302,8 +302,8 @@ void leftSideHook(bool teamColor){
     IntakeManager.intakeSet = intake;
     autonHelpers::pistonDelay(&tongue, 52.5, true, false, true);
     driveToPoint({48, 48}, 10, 90, 100, 10000, false, false, false);
-    turnToAngle(55, 10, 80, 800, false, false, false);
-    driveToPoint({26, 30}, 20, 90, 0, 1300, false, true);
+    turnToAngle(1535, 10, 80, 800, false, false, false);
+    driveToPoint({26, 30}, 20, 90, 0, 1300, false, false);
     turnToAngle(270, 10, 100, 800, true, false, false);
     driveToPoint({24, 50}, 10, 60, 100, 900, false, true);
     PIDs::leftDrive->spin(vex::fwd, -1, vex::volt);
@@ -358,19 +358,24 @@ void rightSide70(bool teamColor){
     IntakeManager.intakeSet = intake;
     driveToPoint({98, 48}, 10, 90, 100, 1000, false, false);
     turnToAngle(315, 10, 100, 1000, false, false, false);
-    driveToPoint({120, 24}, 10, 100, 100, 1000, false, false);
-    turnToAngle(270, 10, 100, 1000);
-    driveToPoint({120, 0}, 10, 40, 100, 700, false);
+    driveToPoint({121, 24}, 10, 90, 100, 1000, false, false);
+    turnToAngle(270, 10, 100, 800, true);
+    driveToPoint({121.5, -2}, 10, 42.5, 100, 900, false);
     autonHelpers::loadFromMatchloader(&frontDistance, 7.0f, &tongueSorter, teamColor, 500, 0);
-    driveToPoint({120, 60}, 10, 100, 100, 700, false);
+    vex::task::sleep(100);
+    driveToPoint({118.75, 53}, 10, 60, 100, 800, false, true);
     IntakeManager.intakeSet = topScoring;
-    vex::task::sleep(1200);
+    std::cout << "auton Time: " << t.time(vex::msec) << " ms" << std::endl;
+    float a = t.time(vex::msec);
+    turnToAngle(270, 0, 100, 1675, false);
+    while(t.time(vex::msec)-a<1675)vex::task::sleep(5);
     PIDs::leftDrive->spin(vex::fwd, 5, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, 5, vex::volt);
-    vex::task::sleep(200);
+    vex::task::sleep(350);
     PIDs::leftDrive->spin(vex::fwd, -5, vex::volt);
     PIDs::rightDrive->spin(vex::fwd, -5, vex::volt);
     IntakeManager.intakeSet = intake;
+    std::cout << "auton Time: " << t.time(vex::msec) << " ms" << std::endl;
 }
 
 void newSolo13(bool teamColor){
@@ -425,6 +430,12 @@ void drivePIDTuning(){
     PIDs::Localizer->setPos({96,0,90});
     PIDs::Localizer->startTracking();
     driveToPoint({96, 36}, 10, 100, 100, 10000, true, false, true);
+    while(true){
+        wing.set(true);
+        vex::task::sleep(100);
+        wing.set(false);
+        vex::task::sleep(100);
+    }
     std::cout << "Drive PID Test Complete" << std::endl;
 }
 

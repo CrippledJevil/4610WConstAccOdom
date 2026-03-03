@@ -49,7 +49,7 @@ void pre_auton(void) {
 }
 
 void autonomous(void) {
-  newSolo13(false);
+  rightSide70(false);
 }
 
 void usercontrol(void) {
