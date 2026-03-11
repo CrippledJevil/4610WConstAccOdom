@@ -27,3 +27,6 @@ extern void newLQuals(bool teamColor);
 extern void newRQuals(bool teamColor);
 extern void leftSide70(bool teamColor);
 extern void rightSide70(bool teamColor);
+extern void counterSolo13(bool teamColor);
+extern void counterSolo14(bool teamColor);
+extern void counterSolo18(bool teamColor);

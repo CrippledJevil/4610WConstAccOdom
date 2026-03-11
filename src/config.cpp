@@ -14,7 +14,6 @@ drive Drive = drive(&leftDrive, &rightDrive, &Controller, 1.0f, 1.0f, 5.0f, 5.0f
 /*---------------------------------*/
 
 modifierToggle MidScoreSpeed = modifierToggle(Controller.ButtonLeft, true);
-
 // Intake parameters: vector of motorVal(speed, motor), vector of pneumaticVal(value, piston), control button
 // If adding more modes, remember to add them to the intakeMgr initialization below and the Enum in config.h, LEAVE STOP MODE LAST
 
@@ -140,16 +139,6 @@ intakeSetting MidscoringMedium(
     nullptr
 );
 
-intakeSetting unJam(
-    {
-        {motorVal(-100.0f, bottomStage)},
-        {motorVal(-100.0f, topStage)},
-    },
-    {
-    },
-    nullptr
-);
-
 intakeSetting soloMid(
     {
         {motorVal(100.0f, bottomStage)},
@@ -175,11 +164,11 @@ IntakeMgr IntakeManager = IntakeMgr(
         IntakeBottom,
         OuttakeBottom,
         MidscoringMedium,
-        unJam,
         soloMid,
         postSlowMidScore,
         Stop
-    }
+    },
+    4
 );
 
 /*---------------------------------*/
@@ -188,7 +177,6 @@ IntakeMgr IntakeManager = IntakeMgr(
 
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
 pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonDown);
-pistonToggle DescorePistake = pistonToggle(&descorePistake, &Controller.ButtonRight);
 
 /*---------------------------------*/
 /*            Odom Pods            */
@@ -218,9 +206,10 @@ lidar rightL = lidar(&rightDistance, 2.0f, -5.0f, 270.0f);
 char* autonLabels[] = {
     (char *)"Right Side 4+3",
     (char *)"Left Side 4+3",
-    (char *)"Solo 3+3+9",
+    (char *)"Solo",
     (char *)"Skills",
-    (char *)"Right Side Rush"
+    (char *)"Right Side Rush",
+    (char *)"Left Side Rush",
 };
 
 void (*autonFunctions[])(bool) = {
@@ -228,7 +217,8 @@ void (*autonFunctions[])(bool) = {
     &newLQuals,
     &newSolo13,
     &newSkills,
-    &rightSideHook
+    &rightSide70,
+    &leftSide70
 };
 
 autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions, 8);

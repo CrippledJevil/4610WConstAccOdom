@@ -129,6 +129,55 @@ void autonHelpers::LidarReset(lidar xLidar, bool xWall, lidar yLidar, bool yWall
     vex::task::sleep(100);
 }
 
+Pose2d autonHelpers::LidarPoint(lidar xLidar, bool xWall, lidar yLidar, bool yWall, bool debug){
+    const float headingDeg = PIDs::Localizer->getPos().theta;
+    const float headingRad = utils::degToRad(headingDeg);
+    // X-facing lidar calculations
+    const float relThetaX = xLidar.relSensorPos.theta;
+    const float relThetaX_rad = utils::degToRad(relThetaX);
+    const float xMeasured = xLidar.sensor->objectDistance(vex::inches);
+    const float xOffsetXcomp = xLidar.relSensorPos.x * cos(headingRad);
+    const float xOffsetYcomp = xLidar.relSensorPos.y * sin(headingRad);
+    const float xOffset = xOffsetXcomp-xOffsetYcomp;
+    float xRotated = relThetaX+headingDeg;
+    while(xRotated < -45) xRotated += 90;
+    while(xRotated > 45) xRotated -= 90;
+    const float xOffsetGlobal = xWall ? xOffset : -xOffset;
+    const float xComponent = cos(utils::degToRad(xRotated)) * (xMeasured + xOffsetGlobal);
+    const float estimatedX = (xWall ? 144.0f-xComponent : 0.0f + xComponent);
+
+    const float relThetaY = yLidar.relSensorPos.theta;
+    const float relThetaY_rad = utils::degToRad(relThetaY);
+    const float yMeasured = yLidar.sensor->objectDistance(vex::inches);
+    float yOffset = (yLidar.relSensorPos.y * cos(headingRad)) + (yLidar.relSensorPos.x * sin(headingRad));
+    float yRotated = relThetaY+headingDeg;
+    while(yRotated < -45) yRotated += 90;
+    while(yRotated > 45) yRotated -= 90;
+    yOffset = yWall ? -yOffset : yOffset;
+    const float yComponent = cos(utils::degToRad(yRotated)) * (yMeasured - yOffset);
+    const float estimatedY = (yWall ? 144.0f - yComponent : 0.0f + yComponent);
+
+    if (debug){
+
+        std::cout << "=====Lidar Reset=====" << std::endl;
+        std::cout << "headingDeg: " << headingDeg << ", headingRad: " << headingRad << std::endl;
+        std::cout << "xVals: " << std::endl;
+        std::cout << "relThetaX: " << relThetaX << ", relThetaX_rad: " << relThetaX_rad << std::endl;
+        std::cout << "xMeasured: " << xMeasured << ", xOffset: " << xOffset << std::endl;
+        std::cout << "xRotated: " << xRotated << ", xComponent: " << xComponent << std::endl;
+        std::cout << "estimatedX: " << estimatedX <<  ", xOffsetGlobal: " << xOffsetGlobal << std::endl;
+        std::cout << "xOffsetXComp: " << xOffsetXcomp << ", xOffsetYComp: " << xOffsetYcomp << std::endl;
+        std::cout << "yVals: " << std::endl;
+        std::cout << "relThetaY: " << relThetaY << ", relThetaY_rad: " << relThetaY_rad << std::endl;
+        std::cout << "yMeasured: " << yMeasured << ", yOffset: " << yOffset << std::endl;
+        std::cout << "yRotated: " << yRotated << ", yComponent: " << yComponent << std::endl;
+        std::cout << "estimatedY: " << estimatedY << std::endl;
+        std::cout << "=====================" << std::endl;
+    }
+    return Pose2d(estimatedX,estimatedY,headingDeg);
+}
+
+
 void autonHelpers::singleWallLidarReset(lidar Lidar, bool xory, bool wall, bool debug){
     const float headingDeg = PIDs::Localizer->getPos().theta;
     const float headingRad = utils::degToRad(headingDeg);

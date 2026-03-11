@@ -24,11 +24,10 @@ vex::motor topStage = vex::motor(vex::PORT9, vex::ratio18_1, true);
 vex::digital_out hood = vex::digital_out(Brain.ThreeWirePort.G);
 vex::digital_out lift = vex::digital_out(Brain.ThreeWirePort.E);
 vex::digital_out tongue = vex::digital_out(Brain.ThreeWirePort.F);
-vex::digital_out wing = vex::digital_out(Brain.ThreeWirePort.H);
-vex::digital_out descorePistake = vex::digital_out(Brain.ThreeWirePort.D);
+vex::digital_out wing = vex::digital_out(Brain.ThreeWirePort.D);
 
 //Pods
-vex::rotation vertical = vex::rotation(vex::PORT14);
+vex::rotation vertical = vex::rotation(vex::PORT14, true);
 vex::rotation horizontal = vex::rotation(vex::PORT16, true);
 
 //Inertial

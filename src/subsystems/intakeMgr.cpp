@@ -1,23 +1,40 @@
 #include "subsystems/intakeMgr.h"
 
 void IntakeMgr::startDriverIntakeControl(){
-    std::cout << intakeModes.size() << std::endl;
-    for(int i = 0; i < driverModifiers.size(); i++) intakeModifierThreads.push_back(vex::thread(&IntakeMgr::intakeModifierLoop, &driverModifiers[i]));
+    for(int i = 0; i < driverModifiers.size(); i++)
+        intakeModifierThreads.push_back(vex::thread(&IntakeMgr::intakeModifierLoop, &driverModifiers[i]));
     driverIntakeControlThread = vex::thread(&IntakeMgr::driverIntakeControlLoop, this);
+}
+
+void IntakeMgr::startUnjammer(){
+    if(unjammerActive) return;      // already running
+    unjammerActive = true;
+    std::cout << "starting unjammer thread" << std::endl;
+    unjamThread = vex::thread(&IntakeMgr::unjamLoop, this);
 }
 
 void IntakeMgr::intakeControlLoop(void* arg){
     IntakeMgr* This = static_cast<IntakeMgr*>(arg);
     intakeSetting currentSetting = This->intakeModes[This->intakeSet];
     bool currentState;
+
     while(true){
         currentSetting = This->intakeModes[This->intakeSet];
+        bool inUnjamableMode = (This->unjammerActive && This->intakeSet < This->unjamModeCount);
+
         for(int i = 0; i < currentSetting.motorSettings.size(); i++){
-            currentSetting.motorSettings[i].motorPtr->spin(vex::fwd, utils::toVolt(currentSetting.motorSettings[i].speed), vex::volt);
+            float speed = currentSetting.motorSettings[i].speed;
+            if(inUnjamableMode && i < This->unjamList.size() && This->unjamList[i]){
+                // reverse whatever the current requested speed is to free the jam
+                speed = -speed;
+                std::cout << "unjamming motor " << i << " (mode " << This->intakeSet << ")" << std::endl;
+            }
+            currentSetting.motorSettings[i].motorPtr->spin(vex::fwd, utils::toVolt(speed), vex::volt);
         }
         for(int i = 0; i < currentSetting.pneumaticSettings.size(); i++){
             currentState = currentSetting.pneumaticSettings[i].pistonPtr->value();
-            if(currentState != currentSetting.pneumaticSettings[i].value) currentSetting.pneumaticSettings[i].pistonPtr->set(currentSetting.pneumaticSettings[i].value);
+            if(currentState != currentSetting.pneumaticSettings[i].value)
+                currentSetting.pneumaticSettings[i].pistonPtr->set(currentSetting.pneumaticSettings[i].value);
         }
         vex::this_thread::sleep_for(50);
     }
@@ -81,4 +98,42 @@ void IntakeMgr::intakeModifierLoop(void* arg){
         }
         vex::this_thread::sleep_for(5);
     }
+}
+
+void IntakeMgr::unjamLoop(void* arg){
+    IntakeMgr* This = static_cast<IntakeMgr*>(arg);
+    std::vector<int> currentPositions;
+
+    // we assume the first mode defines how many motors we care about for unjamming;
+    // resize both helper vectors so the subscript operators are safe.
+    size_t motorCount = 0;
+    if(!This->intakeModes.empty()) motorCount = This->intakeModes[0].motorSettings.size();
+    currentPositions.resize(motorCount);
+    // unjamList should already have been sized in the ctor, but protect against
+    // accidental misuse by resizing here as well.
+    This->unjamList.resize(motorCount);
+
+    std::cout << "unjam thread started" << std::endl;
+    while(This->unjammerActive){
+        int currentMode = This->intakeSet;           // refresh each iteration
+        if(currentMode < This->unjamModeCount){
+            for(size_t i = 0; i < motorCount; i++){
+                currentPositions[i] = This->intakeModes[currentMode].motorSettings[i].motorPtr->position(vex::rotationUnits::deg);
+            }
+            vex::task::sleep(75);
+            for(size_t j = 0; j < motorCount; j++){
+                int pos = This->intakeModes[currentMode].motorSettings[j].motorPtr->position(vex::rotationUnits::deg);
+                std::cout << "Motor " << j << " position: " << pos << " current: " << currentPositions[j] << std::endl;
+                if(fabs(pos - currentPositions[j]) < 5){
+                    This->unjamList[j] = true;
+                    std::cout << "Motor " << j << " is jammed" << std::endl;
+                }
+                else{
+                    This->unjamList[j] = false;
+                }
+            }
+        }
+        vex::task::sleep(5);
+    }
+    for(int k = 0; k < This->unjamList.size(); k++)This->unjamList[k] = false;
 }

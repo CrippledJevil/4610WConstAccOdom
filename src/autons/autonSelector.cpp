@@ -55,6 +55,7 @@ void autonSelector::runSelector() {
     selecting = true;
     Brain->Screen.setFont(vex::fontType::mono20);
     drawButtons(autonChoice);
+    autonChoice = 0;
     int x;
     int y;
     float bx;
