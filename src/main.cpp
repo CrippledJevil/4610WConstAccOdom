@@ -24,20 +24,23 @@ void pre_auton(void) {
   wing.set(true);
   Controller.Screen.setCursor(1,1);
   Controller.Screen.print("Calibrating IMU");
-  bool calibrateGood = false;
-  float currentPos;
-  while(calibTime < 500 || !calibrateGood) {
-    calibrateGood = false;
-    calibTime = 0;
-    initTime = vex::timer::system();
-    while(imu.isCalibrating()) {
-      wait(100, msec);
-    }
-    calibTime = vex::timer::system() - initTime;
-    currentPos = imu.heading();
-    vex::task::sleep(200);
-    if(fabs(currentPos-imu.heading())<5) calibrateGood = true;
-  }
+  // bool calibrateGood = false;
+  // float currentPos;
+  // while(calibTime < 500 || calibrateGood) {
+  //   calibrateGood = false;
+  //   calibTime = 0;
+  //   initTime = vex::timer::system();
+  //   while(imu.isCalibrating()) {
+  //     wait(100, msec);
+  //   }
+  //   calibTime = vex::timer::system() - initTime;
+  //   currentPos = imu.heading();
+  //   vex::task::sleep(200);
+  //   if(fabs(currentPos-imu.heading())<5) calibrateGood = true;
+  // }
+  imu.calibrate();
+  while (imu.isCalibrating())vex::this_thread::sleep_for(100);
+  
   Controller.Screen.clearScreen();
   Controller.Screen.setCursor(2,1);
   Controller.Screen.print("IMU Calibrated!");
@@ -46,21 +49,23 @@ void pre_auton(void) {
   PIDs::initDrive(driveKP, driveKI, driveKD, precision, stoppingTime, headingScale);
   PIDs::initTurn(turnKP, turnKI, turnKD, tPrecision, tstoppingTime);
   PIDs::initPure(pureBKP, pureBTK, pureMinLookahead, pureMaxLookahead, pureKLook, tStep, tMax);
+  IntakeManager.startIntakeControl();
   IntakeManager.startUnjammer();
   AutonSelector.runSelector();
 }
 
 void autonomous(void) {
-  AutonSelector.runAuton();
+  newSkills(true);
 }
 
 void usercontrol(void) {
   Odometry.setPos({0, 0, 90});
   Odometry.startTracking();
-  // IntakeManager.unjammerActive = false;
-  // Drive.startDriveControlSplit();
+  // ensure the unjam thread isn't running during driver control
+  IntakeManager.stopUnjammer();
+  Drive.startDriveControlSplit();
   IntakeManager.startDriverIntakeControl();
-  IntakeManager.startUnjammer();           // now safe to start after VEX OS is up
+  pistakeToggle.startDriveControl();
   TongueToggle.startDriveControl();
   WingToggle.startDriveControl();
   while (1) {

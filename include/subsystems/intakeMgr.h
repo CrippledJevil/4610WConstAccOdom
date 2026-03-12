@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <vector>
 #include <iostream>
+#include <atomic>
 
 struct modifierToggle{
     const vex::controller::button* buttonPtr;
@@ -84,15 +85,17 @@ class IntakeMgr{
             // default state – thread(s) will be started explicitly by the caller
             unjammerActive = false;
             intakeSet = intakeModes.empty() ? 0 : static_cast<int>(intakeModes.size()) - 1;
+            intakeControlThread = vex::thread(&IntakeMgr::intakeControlLoop, this);
         };
-
         // start the periodic loops; callers must ensure the VEX runtime has been
         // initialized before invoking these (i.e. call from pre_auton/usercontrol).
         void startDriverIntakeControl();
         void startUnjammer();
+        void stopUnjammer();
+        void startIntakeControl();
         int intakeSet; //Default to Stop (initialized in ctor)
         std::vector<bool> unjamList;
-        bool unjammerActive;
+        std::atomic<bool> unjammerActive;
         int unjamModeCount;
     private:
         std::vector<intakeSetting> intakeModes;

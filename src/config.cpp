@@ -31,7 +31,7 @@ intakeSetting Intake(
 
 intakeSetting Outtake(
     {
-        {motorVal(-80.0f, bottomStage)},
+        {motorVal(-67.0f, bottomStage)},
         {motorVal(-100.0f, topStage)},
     },
     {
@@ -154,7 +154,7 @@ intakeSetting soloMid(
 /*         Intake Manager          */
 /*---------------------------------*/
 
-IntakeMgr IntakeManager = IntakeMgr(
+IntakeMgr IntakeManager(
     {
         Intake,
         Outtake,
@@ -177,6 +177,7 @@ IntakeMgr IntakeManager = IntakeMgr(
 
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
 pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonDown);
+pistonToggle pistakeToggle = pistonToggle(&pistake, &Controller.ButtonRight);
 
 /*---------------------------------*/
 /*            Odom Pods            */

@@ -5,29 +5,41 @@ void IntakeMgr::startDriverIntakeControl(){
         intakeModifierThreads.push_back(vex::thread(&IntakeMgr::intakeModifierLoop, &driverModifiers[i]));
     driverIntakeControlThread = vex::thread(&IntakeMgr::driverIntakeControlLoop, this);
 }
-
+void IntakeMgr::startIntakeControl(){
+    if(!intakeControlThread.joinable()){
+        intakeControlThread = vex::thread(&IntakeMgr::intakeControlLoop, this);
+    }
+}
 void IntakeMgr::startUnjammer(){
-    if(unjammerActive) return;      // already running
-    unjammerActive = true;
+    if(unjammerActive.load()) return;      // already running
+    unjammerActive.store(true);
     std::cout << "starting unjammer thread" << std::endl;
     unjamThread = vex::thread(&IntakeMgr::unjamLoop, this);
+}
+
+void IntakeMgr::stopUnjammer(){
+    // signal the loop to exit; the thread will clear the list itself
+    unjammerActive.store(false);
+    std::cout << unjammerActive.load() << std::endl;
+    unjamThread.interrupt();
+    for(int k = 0; k < this->unjamList.size(); k++)this->unjamList[k] = false;
+    // note: vex::thread doesn't provide a portable join/stop API in this codebase,
+    // so callers simply leave the thread running until it self-terminates.
 }
 
 void IntakeMgr::intakeControlLoop(void* arg){
     IntakeMgr* This = static_cast<IntakeMgr*>(arg);
     intakeSetting currentSetting = This->intakeModes[This->intakeSet];
     bool currentState;
-
+    std::cout << "intake control thread started" << std::endl;
     while(true){
         currentSetting = This->intakeModes[This->intakeSet];
-        bool inUnjamableMode = (This->unjammerActive && This->intakeSet < This->unjamModeCount);
-
+        bool inUnjamableMode = (This->unjammerActive.load() && This->intakeSet < This->unjamModeCount);
         for(int i = 0; i < currentSetting.motorSettings.size(); i++){
             float speed = currentSetting.motorSettings[i].speed;
             if(inUnjamableMode && i < This->unjamList.size() && This->unjamList[i]){
                 // reverse whatever the current requested speed is to free the jam
                 speed = -speed;
-                std::cout << "unjamming motor " << i << " (mode " << This->intakeSet << ")" << std::endl;
             }
             currentSetting.motorSettings[i].motorPtr->spin(vex::fwd, utils::toVolt(speed), vex::volt);
         }
@@ -114,7 +126,7 @@ void IntakeMgr::unjamLoop(void* arg){
     This->unjamList.resize(motorCount);
 
     std::cout << "unjam thread started" << std::endl;
-    while(This->unjammerActive){
+    while(This->unjammerActive.load()){
         int currentMode = This->intakeSet;           // refresh each iteration
         if(currentMode < This->unjamModeCount){
             for(size_t i = 0; i < motorCount; i++){
@@ -123,10 +135,8 @@ void IntakeMgr::unjamLoop(void* arg){
             vex::task::sleep(75);
             for(size_t j = 0; j < motorCount; j++){
                 int pos = This->intakeModes[currentMode].motorSettings[j].motorPtr->position(vex::rotationUnits::deg);
-                std::cout << "Motor " << j << " position: " << pos << " current: " << currentPositions[j] << std::endl;
                 if(fabs(pos - currentPositions[j]) < 5){
                     This->unjamList[j] = true;
-                    std::cout << "Motor " << j << " is jammed" << std::endl;
                 }
                 else{
                     This->unjamList[j] = false;
