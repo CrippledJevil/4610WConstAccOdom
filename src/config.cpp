@@ -131,7 +131,7 @@ intakeSetting OuttakeBottom(
 intakeSetting MidscoringMedium(
     {
         {motorVal(100.0f, bottomStage)},
-        {motorVal(30.0f, topStage)},
+        {motorVal(70.0f, topStage)},
     },
     {
         {pneumaticVal(false, lift)}
@@ -207,7 +207,7 @@ lidar rightL = lidar(&rightDistance, 2.0f, -5.0f, 270.0f);
 char* autonLabels[] = {
     (char *)"Right Side 4+3",
     (char *)"Left Side 4+3",
-    (char *)"Solo",
+    (char *)"Counter Solo",
     (char *)"Skills",
     (char *)"Right Side Rush",
     (char *)"Left Side Rush",
@@ -216,7 +216,7 @@ char* autonLabels[] = {
 void (*autonFunctions[])(bool) = {
     &newRQuals,
     &newLQuals,
-    &newSolo13,
+    &counterSolo13,
     &newSkills,
     &rightSide70,
     &leftSide70

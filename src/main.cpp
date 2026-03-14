@@ -55,7 +55,7 @@ void pre_auton(void) {
 }
 
 void autonomous(void) {
-  newSkills(true);
+  rightSide70(true);
 }
 
 void usercontrol(void) {
