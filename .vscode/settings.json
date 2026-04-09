@@ -44,5 +44,5 @@
 	},
 	"editor.mouseWheelScrollSensitivity": 2,
 	"editor.smoothScrolling": true,
-	"C_Cpp.errorSquiggles": "disabled"
+	"C_Cpp.errorSquiggles": "enabled"
 }

@@ -76,6 +76,7 @@ void autonHelpers::pistonDelayThread(void* voidParams) {
         }
     }
     params->piston->set(params->state);
+    std::cout << "Piston delay thread finished for target: " << params->target << std::endl;
 }
 
 void autonHelpers::LidarReset(lidar xLidar, bool xWall, lidar yLidar, bool yWall, bool debug) {

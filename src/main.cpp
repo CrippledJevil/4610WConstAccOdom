@@ -20,8 +20,8 @@ void pre_auton(void) {
   std::cout << "\033[2J\033[1;1H";
   int initTime = 0;
   int calibTime = 0;
-  hood.set(true);
-  wing.set(true);
+  hood.set(false);
+  wing.set(false);
   Controller.Screen.setCursor(1,1);
   Controller.Screen.print("Calibrating IMU");
   // bool calibrateGood = false;
@@ -55,7 +55,7 @@ void pre_auton(void) {
 }
 
 void autonomous(void) {
-  rightSide70(true);
+  fourGoalSolo(true);
 }
 
 void usercontrol(void) {

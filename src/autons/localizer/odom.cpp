@@ -139,7 +139,7 @@ void odom::update(void* params){
         float relDeltaY = deltaH;
         //Create a Pose2d representing the relative change in position
         Pose2d relDelta = Pose2d(relDeltaX, relDeltaY, deltaHeading);
-        
+
         // Calculate denominators first to check for zero
         float denom = (loopTime * This->lastLoop * This->lastLoop + loopTime * loopTime * This->lastLoop);
 
@@ -150,7 +150,7 @@ void odom::update(void* params){
 
         ary = (relDeltaY*This->lastLoop - This->lastRelativeDelta.y*loopTime)/denom;
         vry = relDeltaY/loopTime - ary*loopTime;
-        
+
         arh = (deltaHeading*This->lastLoop - This->lastRelativeDelta.theta*loopTime)/denom;
         vrh = deltaHeading/loopTime - arh*loopTime;
 
@@ -158,7 +158,7 @@ void odom::update(void* params){
         float velCoeffs[] = {vrx, 2*arx};
         float velCoeffsY[] = {vry, 2*ary};
         float headingCoeffs[] = {utils::degToRad(This->currentPos.theta), vrh, arh};
-        
+
         adaptiveQuadrature xQuadrature(velCoeffs, headingCoeffs, 2, 3);
         adaptiveQuadrature yQuadrature(velCoeffsY, headingCoeffs, 2, 3);
         //Attempt to lock the mutex, and check if the pose has been updated mid loop

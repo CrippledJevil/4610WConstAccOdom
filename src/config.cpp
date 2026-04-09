@@ -23,7 +23,7 @@ intakeSetting Intake(
         {motorVal(100.0f, topStage)},
     },
     {
-        {pneumaticVal(true, hood)},
+        {pneumaticVal(false, hood)},
         {pneumaticVal(true, lift)},
     },
     &Controller.ButtonR1
@@ -31,11 +31,11 @@ intakeSetting Intake(
 
 intakeSetting Outtake(
     {
-        {motorVal(-67.0f, bottomStage)},
+        {motorVal(-100.0f, bottomStage)},
         {motorVal(-100.0f, topStage)},
     },
     {
-        {pneumaticVal(true, hood)},
+        {pneumaticVal(false, hood)},
         {pneumaticVal(true, lift)},
     },
     &Controller.ButtonL2
@@ -47,7 +47,7 @@ intakeSetting TopScoring(
         {motorVal(100.0f, topStage)},
     },
     {
-        pneumaticVal(false, hood),
+        pneumaticVal(true, hood),
         {pneumaticVal(true, lift)}
     },
     &Controller.ButtonR2
@@ -73,7 +73,7 @@ intakeSetting SlowMidScoring(
         {motorVal(40.0f, topStage)},
     },
     {
-        {pneumaticVal(true, hood)},
+        {pneumaticVal(false, hood)},
         {pneumaticVal(false, lift)}
     },
     &Controller.ButtonL1,
@@ -109,7 +109,7 @@ intakeSetting IntakeBottom(
         {motorVal(-100.0f, topStage)},
     },
     {
-        {pneumaticVal(true, hood)},
+        {pneumaticVal(false, hood)},
         {pneumaticVal(true, lift)}
 
     },
@@ -122,7 +122,7 @@ intakeSetting OuttakeBottom(
         {motorVal(-100.0f, topStage)},
     },
     {
-        {pneumaticVal(true, hood)},
+        {pneumaticVal(false, hood)},
         {pneumaticVal(true, lift)}
     },
     nullptr
@@ -131,7 +131,7 @@ intakeSetting OuttakeBottom(
 intakeSetting MidscoringMedium(
     {
         {motorVal(100.0f, bottomStage)},
-        {motorVal(70.0f, topStage)},
+        {motorVal(48.0f, topStage)},
     },
     {
         {pneumaticVal(false, lift)}
@@ -183,7 +183,7 @@ pistonToggle pistakeToggle = pistonToggle(&pistake, &Controller.ButtonRight);
 /*            Odom Pods            */
 /*---------------------------------*/
 
-odomPod verticalPod = odomPod(&vertical, 2.75, 0.375f);
+odomPod verticalPod = odomPod(&vertical, 2, 0.75f);
 odomPod horizontalPod = odomPod(&horizontal, 2, 0.5f);
 
 /*---------------------------------*/
@@ -214,12 +214,12 @@ char* autonLabels[] = {
 };
 
 void (*autonFunctions[])(bool) = {
-    &newRQuals,
-    &newLQuals,
+    &rightSide4Push,
+    &leftSide63,
     &counterSolo13,
-    &newSkills,
-    &rightSide70,
-    &leftSide70
+    &rightSide4Push,
+    &rightSide4Push,
+    &leftSide4Push
 };
 
 autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions, 8);
