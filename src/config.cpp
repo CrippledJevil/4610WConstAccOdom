@@ -13,88 +13,90 @@ drive Drive = drive(&leftDrive, &rightDrive, &Controller, 1.0f, 1.0f, 5.0f, 5.0f
 /*          Intake Modes           */
 /*---------------------------------*/
 
-modifierToggle ScoreHeight = modifierToggle(Controller.ButtonY, false);
 modifierToggle MidScoreSpeed = modifierToggle(Controller.ButtonLeft, true);
-
 // Intake parameters: vector of motorVal(speed, motor), vector of pneumaticVal(value, piston), control button
 // If adding more modes, remember to add them to the intakeMgr initialization below and the Enum in config.h, LEAVE STOP MODE LAST
 
 intakeSetting Intake(
     {
-        {motorVal(100.0f, bottomStage600)},
         {motorVal(100.0f, bottomStage)},
-        {motorVal(100.0f, topStage)}
+        {motorVal(100.0f, topStage)},
     },
     {
-        {pneumaticVal(false, hood)}
+        {pneumaticVal(false, hood)},
+        {pneumaticVal(true, lift)},
     },
     &Controller.ButtonR1
 );
 
 intakeSetting Outtake(
     {
-        {motorVal(-80.0f, bottomStage600)},
         {motorVal(-100.0f, bottomStage)},
-        {motorVal(-100.0f, topStage)}
+        {motorVal(-100.0f, topStage)},
     },
     {
-        {pneumaticVal(false, hood)}
+        {pneumaticVal(false, hood)},
+        {pneumaticVal(true, lift)},
     },
     &Controller.ButtonL2
 );
 
 intakeSetting TopScoring(
     {
-        {motorVal(100.0f, bottomStage600)},
         {motorVal(100.0f, bottomStage)},
-        {motorVal(100.0f, topStage)}
+        {motorVal(100.0f, topStage)},
     },
     {
         pneumaticVal(true, hood),
+        {pneumaticVal(true, lift)}
     },
-    &Controller.ButtonR2,
-    {
-        modifierVal(true, ScoreHeight)
-    }
+    &Controller.ButtonR2
 );
 
 intakeSetting Midscoring(
     {
-        {motorVal(100.0f, bottomStage600)},
         {motorVal(100.0f, bottomStage)},
-        {motorVal(85.0f, topStage)}
+        {motorVal(100.0f, topStage)},
     },
     {
-        pneumaticVal(true, hood),
+        {pneumaticVal(false, lift)}
     },
-    &Controller.ButtonR2,
+    &Controller.ButtonL1,
     {
-        modifierVal(false, ScoreHeight),
         modifierVal(true, MidScoreSpeed)
     }
 );
 
 intakeSetting SlowMidScoring(
     {
-        {motorVal(100.0f, bottomStage600)},
-        {motorVal(30.0f, bottomStage)},
-        {motorVal(7.5f, topStage)}
+        {motorVal(100.0f, bottomStage)},
+        {motorVal(40.0f, topStage)},
     },
     {
-        {pneumaticVal(true, hood)},
+        {pneumaticVal(false, hood)},
+        {pneumaticVal(false, lift)}
     },
-    &Controller.ButtonR2,
+    &Controller.ButtonL1,
     {
-        modifierVal(false, ScoreHeight),
         modifierVal(false, MidScoreSpeed)
     }
 );
 
+intakeSetting postSlowMidScore(
+    {
+        {motorVal(100.0f, bottomStage)},
+        {motorVal(-100.0f, topStage)},
+    },
+    {
+        {pneumaticVal(false, lift)}
+    },
+    nullptr
+);
+
 intakeSetting Stop(
     {
-        {motorVal(0.0f, bottomStage600)},
         {motorVal(0.0f, bottomStage)},
-        {motorVal(0.0f, topStage)}
+        {motorVal(0.0f, topStage)},
     },
     {
     },
@@ -103,24 +105,47 @@ intakeSetting Stop(
 
 intakeSetting IntakeBottom(
     {
-        {motorVal(100.0f, bottomStage600)},
-        {motorVal(0.0f, bottomStage)},
-        {motorVal(0.0f, topStage)}
+        {motorVal(100.0f, bottomStage)},
+        {motorVal(-100.0f, topStage)},
     },
     {
-        {pneumaticVal(false, hood)}
+        {pneumaticVal(false, hood)},
+        {pneumaticVal(true, lift)}
+
     },
     nullptr
 );
 
 intakeSetting OuttakeBottom(
     {
-        {motorVal(-60.0f, bottomStage600)},
-        {motorVal(-100.0f, bottomStage)},
-        {motorVal(0.0f, topStage)}
+        {motorVal(-55.0f, bottomStage)},
+        {motorVal(-100.0f, topStage)},
     },
     {
-        {pneumaticVal(false, hood)}
+        {pneumaticVal(false, hood)},
+        {pneumaticVal(true, lift)}
+    },
+    nullptr
+);
+
+intakeSetting MidscoringMedium(
+    {
+        {motorVal(100.0f, bottomStage)},
+        {motorVal(48.0f, topStage)},
+    },
+    {
+        {pneumaticVal(false, lift)}
+    },
+    nullptr
+);
+
+intakeSetting soloMid(
+    {
+        {motorVal(100.0f, bottomStage)},
+        {motorVal(40.0f, topStage)},
+    },
+    {
+        {pneumaticVal(false, lift)},
     },
     nullptr
 );
@@ -129,7 +154,7 @@ intakeSetting OuttakeBottom(
 /*         Intake Manager          */
 /*---------------------------------*/
 
-IntakeMgr IntakeManager = IntakeMgr(
+IntakeMgr IntakeManager(
     {
         Intake,
         Outtake,
@@ -138,24 +163,28 @@ IntakeMgr IntakeManager = IntakeMgr(
         SlowMidScoring,
         IntakeBottom,
         OuttakeBottom,
+        MidscoringMedium,
+        soloMid,
+        postSlowMidScore,
         Stop
-    }
+    },
+    4
 );
 
 /*---------------------------------*/
 /*        Pneumatic control        */
 /*---------------------------------*/
 
-pistonToggle LiftToggle = pistonToggle(&lift, &Controller.ButtonY);
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
-pistonHold WingHold = pistonHold(&wing, &Controller.ButtonDown, true);
+pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonDown);
+pistonToggle pistakeToggle = pistonToggle(&pistake, &Controller.ButtonRight);
 
 /*---------------------------------*/
 /*            Odom Pods            */
 /*---------------------------------*/
 
-odomPod verticalPod = odomPod(&vertical, 2, 0);
-odomPod horizontalPod = odomPod(&horizontal, 2, -2.5);
+odomPod verticalPod = odomPod(&vertical, 2, 0.75f);
+odomPod horizontalPod = odomPod(&horizontal, 2, 0.5f);
 
 /*---------------------------------*/
 /*         Odometry Object         */
@@ -167,10 +196,10 @@ odom Odometry = odom(&verticalPod, &horizontalPod, &imu);
 /*          Lidar Objects          */
 /*---------------------------------*/
 
-lidar frontL = lidar(&frontDistance, 5.125f, -2.5f, 0.0f);
-lidar leftL = lidar(&leftDistance, -3.25f, 2.875f, 90.0f);
-lidar backL = lidar(&backDistance, -5.375f, -4.5f, 180.0f);
-lidar rightL = lidar(&rightDistance, 0.875f, -4.375f, 270.0f);
+lidar frontL = lidar(&frontDistance, 5.5f, -3.5f, 0.0f);
+lidar leftL = lidar(&leftDistance, 0.5f, 5.0f, 90.0f);
+lidar backL = lidar(&backDistance, 3.75f, -4.625f, 180.0f);
+lidar rightL = lidar(&rightDistance, 2.0f, -5.0f, 270.0f);
 
 /*---------------------------------*/
 /*         Auton Selector          */
@@ -178,17 +207,19 @@ lidar rightL = lidar(&rightDistance, 0.875f, -4.375f, 270.0f);
 char* autonLabels[] = {
     (char *)"Right Side 4+3",
     (char *)"Left Side 4+3",
-    (char *)"Solo 3+3+9",
+    (char *)"Counter Solo",
     (char *)"Skills",
-    (char *)"Right Side Rush"
+    (char *)"Right Side Rush",
+    (char *)"Left Side Rush",
 };
 
 void (*autonFunctions[])(bool) = {
-    &newRightSide72,
-    &LeftSide72,
-    &Solo13,
-    &Skills,
-    &RightSideRush
+    &rightSide4Push,
+    &leftSide63,
+    &counterSolo13,
+    &rightSide4Push,
+    &rightSide4Push,
+    &leftSide4Push
 };
 
 autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions, 8);
@@ -196,20 +227,20 @@ autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions,
 /*---------------------------------*/
 /*           PID Values            */
 /*---------------------------------*/
-float driveKP = 12.5f;
-float driveKI = 0.0001f;
-float driveKD = 75.0f;
-float precision = 2.50f; //inches
-float stoppingTime = 100; //in ms
+float driveKP = 5.0f;
+float driveKI = 0.00f;
+float driveKD = 22.0f;
+float precision = 2.0f; //inches
+float stoppingTime = 25; //in ms
 float headingScale = 12.0f;
 
 float timeout = 3000; //in ms
 
-float turnKP = 2.25f;
-float turnKI = 0.00305f;
-float turnKD = 25.5f;
+float turnKP = 1.925f;
+float turnKI = 0.0f;
+float turnKD = 20.0f;
 float tPrecision = 2.5f; //in degrees
-float tstoppingTime = 300; //in ms
+float tstoppingTime = 50; //in ms
 
 float pureBKP = 10.5f;
 float pureBTK = 3.5f;

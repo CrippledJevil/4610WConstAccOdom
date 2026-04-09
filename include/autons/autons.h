@@ -8,13 +8,16 @@
 #include <iostream>
 
 extern void LeftSide72(bool teamColor);
-extern void RightSide72(bool teamColor);
-extern void Solo339(bool teamColor);
-extern void Skills(bool teamColor);
+// extern void RightSide72(bool teamColor);
 extern void drivePIDTuning();
 extern void turnPIDTuning();
-extern void RightSideRush(bool teamColor);
 extern void testing(bool teamColor);
-extern void Solo13(bool teamColor);
-extern void newRightSide72(bool teamColor);
-extern void LeftSideRush(bool teamColor);
+extern void newSolo13(bool teamColor);
+extern void counterSolo13(bool teamColor);
+extern void leftSide63(bool teamColor);
+extern void rightSide63(bool teamColor);
+extern void rightSide4Push(bool teamColor);
+extern void leftSide4Push(bool teamColor);
+extern void fastLeftSide43(bool teamColor);
+extern void counterSolo15(bool teamColor);
+extern void fourGoalSolo(bool teamColor);

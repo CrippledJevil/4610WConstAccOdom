@@ -18,19 +18,29 @@ void controllerCords(){
 
 void pre_auton(void) {
   std::cout << "\033[2J\033[1;1H";
-  std::cout <<"=============================" << std::endl;
   int initTime = 0;
   int calibTime = 0;
+  hood.set(false);
+  wing.set(false);
   Controller.Screen.setCursor(1,1);
   Controller.Screen.print("Calibrating IMU");
-  while(calibTime < 500) {
-    calibTime = 0;
-    initTime = vex::timer::system();
-    while(imu.isCalibrating()) {
-      wait(100, msec);
-    }
-    calibTime = vex::timer::system() - initTime;
-  }
+  // bool calibrateGood = false;
+  // float currentPos;
+  // while(calibTime < 500 || calibrateGood) {
+  //   calibrateGood = false;
+  //   calibTime = 0;
+  //   initTime = vex::timer::system();
+  //   while(imu.isCalibrating()) {
+  //     wait(100, msec);
+  //   }
+  //   calibTime = vex::timer::system() - initTime;
+  //   currentPos = imu.heading();
+  //   vex::task::sleep(200);
+  //   if(fabs(currentPos-imu.heading())<5) calibrateGood = true;
+  // }
+  imu.calibrate();
+  while (imu.isCalibrating())vex::this_thread::sleep_for(100);
+  
   Controller.Screen.clearScreen();
   Controller.Screen.setCursor(2,1);
   Controller.Screen.print("IMU Calibrated!");
@@ -39,20 +49,25 @@ void pre_auton(void) {
   PIDs::initDrive(driveKP, driveKI, driveKD, precision, stoppingTime, headingScale);
   PIDs::initTurn(turnKP, turnKI, turnKD, tPrecision, tstoppingTime);
   PIDs::initPure(pureBKP, pureBTK, pureMinLookahead, pureMaxLookahead, pureKLook, tStep, tMax);
+  IntakeManager.startIntakeControl();
+  IntakeManager.startUnjammer();
   AutonSelector.runSelector();
 }
 
 void autonomous(void) {
-  Skills(false);
+  fourGoalSolo(true);
 }
 
 void usercontrol(void) {
+  Odometry.setPos({0, 0, 90});
   Odometry.startTracking();
+  // ensure the unjam thread isn't running during driver control
+  IntakeManager.stopUnjammer();
   Drive.startDriveControlSplit();
   IntakeManager.startDriverIntakeControl();
-  LiftToggle.startDriveControl();
+  pistakeToggle.startDriveControl();
   TongueToggle.startDriveControl();
-  WingHold.startDriveControl();
+  WingToggle.startDriveControl();
   while (1) {
     wait(100, msec);
   }

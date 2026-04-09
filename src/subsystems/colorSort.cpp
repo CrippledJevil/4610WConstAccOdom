@@ -4,6 +4,7 @@ void colorSorter::startDetecting(){
     sorting = true;
     colorSensor->setLight(vex::ledState::on);
     colorSensor->setLightPower(100, vex::percentUnits::pct);
+    colorSensor->integrationTime(25);
     colorSortThread = new vex::thread(colorSorting, this);
 }
 

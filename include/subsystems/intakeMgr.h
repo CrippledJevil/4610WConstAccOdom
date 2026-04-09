@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <vector>
 #include <iostream>
+#include <atomic>
 
 struct modifierToggle{
     const vex::controller::button* buttonPtr;
@@ -64,7 +65,9 @@ struct intakeSetting{
 
 class IntakeMgr{
     public:
-        IntakeMgr(std::vector<intakeSetting> modes) : intakeModes(modes) {
+        IntakeMgr(std::vector<intakeSetting> modes, int unjamModeCount)
+            : intakeModes(modes), unjamModeCount(unjamModeCount) {
+            // collect any driver modifiers used by the modes
             for(int i = 0; i < modes.size(); i++){
                 if(modes[i].modifierSettings.empty()) continue;
                 for(int j = 0; j < modes[i].modifierSettings.size(); j++){
@@ -73,19 +76,37 @@ class IntakeMgr{
                     driverModifiers.push_back(*(modes[i].modifierSettings[j].togglePtr));
                 }
             }
+
+            // make sure the unjam list is large enough for whatever motors we will be checking
+            size_t motorCount = 0;
+            if(!intakeModes.empty()) motorCount = intakeModes[0].motorSettings.size();
+            unjamList.assign(motorCount, false);
+
+            // default state – thread(s) will be started explicitly by the caller
+            unjammerActive = false;
             intakeSet = intakeModes.empty() ? 0 : static_cast<int>(intakeModes.size()) - 1;
             intakeControlThread = vex::thread(&IntakeMgr::intakeControlLoop, this);
         };
+        // start the periodic loops; callers must ensure the VEX runtime has been
+        // initialized before invoking these (i.e. call from pre_auton/usercontrol).
         void startDriverIntakeControl();
+        void startUnjammer();
+        void stopUnjammer();
+        void startIntakeControl();
         int intakeSet; //Default to Stop (initialized in ctor)
+        std::vector<bool> unjamList;
+        std::atomic<bool> unjammerActive;
+        int unjamModeCount;
     private:
         std::vector<intakeSetting> intakeModes;
         std::vector<modifierToggle> driverModifiers;
         vex::thread intakeControlThread;
+        vex::thread unjamThread;
         vex::thread driverIntakeControlThread;
         std::vector<vex::thread> intakeModifierThreads;
         static void intakeControlLoop(void* arg);
         static void driverIntakeControlLoop(void* arg);
         static void intakeModifierLoop(void* arg);
         static void findAndSetIntakeMode(intakeSetting mode, void* arg);
+        static void unjamLoop(void* arg);
 };
