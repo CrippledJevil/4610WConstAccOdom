@@ -11,6 +11,7 @@
 #include "autons/motionControllers/PIDs.h"
 #include "vex.h"
 #include "devices.h"
+#include "subsystems/wings.h"
 
 extern drive Drive;
 
@@ -19,10 +20,11 @@ extern modifierToggle MidScoreSpeed;
 
 extern IntakeMgr IntakeManager;
 
-extern pistonToggle WingToggle;
+extern pistonToggle backWingToggle;
+extern Wings WingToggle;
 // extern pistonHold WingHold;
 extern pistonToggle TongueToggle;
-extern pistonToggle pistakeToggle;
+extern pistonToggle midGoalDescoreToggle;
 
 extern autonSelector AutonSelector;
 

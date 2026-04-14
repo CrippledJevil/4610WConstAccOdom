@@ -22,6 +22,7 @@ void pre_auton(void) {
   int calibTime = 0;
   hood.set(false);
   wing.set(false);
+  midGoalDescore.set(true);
   Controller.Screen.setCursor(1,1);
   Controller.Screen.print("Calibrating IMU");
   // bool calibrateGood = false;
@@ -65,9 +66,10 @@ void usercontrol(void) {
   IntakeManager.stopUnjammer();
   Drive.startDriveControlSplit();
   IntakeManager.startDriverIntakeControl();
-  pistakeToggle.startDriveControl();
+  midGoalDescoreToggle.startDriveControl();
   TongueToggle.startDriveControl();
   WingToggle.startDriveControl();
+  // backWingToggle.startDriveControl();
   while (1) {
     wait(100, msec);
   }

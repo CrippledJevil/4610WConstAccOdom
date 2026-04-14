@@ -25,7 +25,8 @@ vex::digital_out hood = vex::digital_out(Brain.ThreeWirePort.H);
 vex::digital_out lift = vex::digital_out(Brain.ThreeWirePort.B);
 vex::digital_out tongue = vex::digital_out(Brain.ThreeWirePort.A);
 vex::digital_out wing = vex::digital_out(Brain.ThreeWirePort.G);
-vex::digital_out pistake = vex::digital_out(Brain.ThreeWirePort.D);
+vex::digital_out frontWing = vex::digital_out(Brain.ThreeWirePort.D);
+vex::digital_out midGoalDescore = vex::digital_out(Brain.ThreeWirePort.C);
 
 //Pods
 vex::rotation vertical = vex::rotation(vex::PORT15, false);
@@ -37,8 +38,8 @@ vex::inertial imu = vex::inertial(vex::PORT18, vex::left);
 //Localizer Lidar Sensors
 vex::distance frontDistance = vex::distance(vex::PORT10);
 vex::distance backDistance = vex::distance(vex::PORT18);
-vex::distance leftDistance = vex::distance(vex::PORT2);
-vex::distance rightDistance = vex::distance(vex::PORT4);
+vex::distance leftDistance = vex::distance(vex::PORT1);
+vex::distance rightDistance = vex::distance(vex::PORT21);
 
 //Intake Color sensors
-vex::optical colorSortTongue = vex::optical(vex::PORT1);
+vex::optical colorSortTongue = vex::optical(vex::PORT2);

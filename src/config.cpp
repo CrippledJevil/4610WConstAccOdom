@@ -31,7 +31,7 @@ intakeSetting Intake(
 
 intakeSetting Outtake(
     {
-        {motorVal(-100.0f, bottomStage)},
+        {motorVal(-60.0f, bottomStage)},
         {motorVal(-100.0f, topStage)},
     },
     {
@@ -131,7 +131,7 @@ intakeSetting OuttakeBottom(
 intakeSetting MidscoringMedium(
     {
         {motorVal(100.0f, bottomStage)},
-        {motorVal(48.0f, topStage)},
+        {motorVal(35.0f, topStage)},
     },
     {
         {pneumaticVal(false, lift)}
@@ -176,8 +176,10 @@ IntakeMgr IntakeManager(
 /*---------------------------------*/
 
 pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
-pistonToggle WingToggle = pistonToggle(&wing, &Controller.ButtonDown);
-pistonToggle pistakeToggle = pistonToggle(&pistake, &Controller.ButtonRight);
+Wings WingToggle = Wings(&wing, &Controller.ButtonDown, &frontWing, &Controller.ButtonY);
+// pistonToggle backWingToggle = pistonToggle(&backWing, &Controller.ButtonDown);
+// pistonToggle frontWingToggle = pistonToggle(&frontWing, &Controller.ButtonY);
+pistonToggle midGoalDescoreToggle = pistonToggle(&midGoalDescore, &Controller.ButtonRight, true);
 
 /*---------------------------------*/
 /*            Odom Pods            */
@@ -197,17 +199,17 @@ odom Odometry = odom(&verticalPod, &horizontalPod, &imu);
 /*---------------------------------*/
 
 lidar frontL = lidar(&frontDistance, 5.5f, -3.5f, 0.0f);
-lidar leftL = lidar(&leftDistance, 0.5f, 5.0f, 90.0f);
+lidar leftL = lidar(&leftDistance, 1.5f, 4.5f, 90.0f);
 lidar backL = lidar(&backDistance, 3.75f, -4.625f, 180.0f);
-lidar rightL = lidar(&rightDistance, 2.0f, -5.0f, 270.0f);
+lidar rightL = lidar(&rightDistance, 1.25f, -4.0f, 270.0f);
 
 /*---------------------------------*/
 /*         Auton Selector          */
 /*---------------------------------*/
 char* autonLabels[] = {
-    (char *)"Right Side 4+3",
+    (char *)"Right Side 4 Push",
     (char *)"Left Side 4+3",
-    (char *)"Counter Solo",
+    (char *)"4 goal Solo",
     (char *)"Skills",
     (char *)"Right Side Rush",
     (char *)"Left Side Rush",
@@ -216,7 +218,7 @@ char* autonLabels[] = {
 void (*autonFunctions[])(bool) = {
     &rightSide4Push,
     &leftSide63,
-    &counterSolo13,
+    &fourGoalSolo,
     &rightSide4Push,
     &rightSide4Push,
     &leftSide4Push

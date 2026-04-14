@@ -161,6 +161,10 @@ void odom::update(void* params){
 
         adaptiveQuadrature xQuadrature(velCoeffs, headingCoeffs, 2, 3);
         adaptiveQuadrature yQuadrature(velCoeffsY, headingCoeffs, 2, 3);
+        //Update the global position based on the integrated values
+        float dx = xQuadrature.evaluateCos(1e-8, 0, loopTime, 0) - yQuadrature.evaluateSin(1e-8, 0, loopTime, 0);
+        float dy = yQuadrature.evaluateCos(1e-8, 0, loopTime, 0) + xQuadrature.evaluateSin(1e-8, 0, loopTime, 0);
+        // std::cout << deltaHeading << " " << deltaV << " " << deltaH << std::endl;
         //Attempt to lock the mutex, and check if the pose has been updated mid loop
         This->currentPosMutex.lock();
 
@@ -169,10 +173,6 @@ void odom::update(void* params){
             This->currentPosMutex.unlock();
             continue;
         }
-        //Update the global position based on the integrated values
-        float dx = xQuadrature.evaluateCos(1e-8, 0, loopTime, 0) - yQuadrature.evaluateSin(1e-8, 0, loopTime, 0);
-        float dy = yQuadrature.evaluateCos(1e-8, 0, loopTime, 0) + xQuadrature.evaluateSin(1e-8, 0, loopTime, 0);
-        // std::cout << deltaHeading << " " << deltaV << " " << deltaH << std::endl;
         This->currentPos.x += dx;
         This->currentPos.y += dy;
         This->currentPos.theta = imuHeading;
