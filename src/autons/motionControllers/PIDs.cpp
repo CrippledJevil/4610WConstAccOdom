@@ -130,7 +130,7 @@ void driveToPoint(Point2d pos, float minSpeed, float maxSpeed, float tMaxSpeed, 
         // Clamp outputs
         // Clamp outputs - if absolute drive output is below minSpeed stop unless final
         // NOTE: use fabs so negative (reverse) values won't prematurely break
-        if(fabs(driveOut) < minSpeed && !final) break;
+        if(fabs(driveOut) < minSpeed && cosA > .30 && !final) break;
         // Avoid division by zero and preserve sign for speed
         driveSign = (fabs(driveOut) < 1e-6f) ? 1.0f : (driveOut / fabs(driveOut));
         driveOut = utils::clamp(fabs(driveOut), minSpeed, maxSpeed) * driveSign;

@@ -26,7 +26,7 @@ vex::digital_out lift = vex::digital_out(Brain.ThreeWirePort.B);
 vex::digital_out tongue = vex::digital_out(Brain.ThreeWirePort.A);
 vex::digital_out wing = vex::digital_out(Brain.ThreeWirePort.G);
 vex::digital_out frontWing = vex::digital_out(Brain.ThreeWirePort.D);
-vex::digital_out midGoalDescore = vex::digital_out(Brain.ThreeWirePort.C);
+vex::digital_out midGoalDescore = vex::digital_out(Brain.ThreeWirePort.F);
 
 //Pods
 vex::rotation vertical = vex::rotation(vex::PORT15, false);
@@ -42,4 +42,4 @@ vex::distance leftDistance = vex::distance(vex::PORT1);
 vex::distance rightDistance = vex::distance(vex::PORT21);
 
 //Intake Color sensors
-vex::optical colorSortTongue = vex::optical(vex::PORT2);
+vex::optical colorSortTongue = vex::optical(vex::PORT13);

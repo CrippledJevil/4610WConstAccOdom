@@ -25,18 +25,20 @@ intakeSetting Intake(
     {
         {pneumaticVal(false, hood)},
         {pneumaticVal(true, lift)},
+        {pneumaticVal(false, midGoalDescore)}
     },
     &Controller.ButtonR1
 );
 
 intakeSetting Outtake(
     {
-        {motorVal(-60.0f, bottomStage)},
+        {motorVal(-100.0f, bottomStage)},
         {motorVal(-100.0f, topStage)},
     },
     {
         {pneumaticVal(false, hood)},
         {pneumaticVal(true, lift)},
+        {pneumaticVal(true, midGoalDescore)}
     },
     &Controller.ButtonL2
 );
@@ -82,6 +84,7 @@ intakeSetting SlowMidScoring(
     }
 );
 
+
 intakeSetting postSlowMidScore(
     {
         {motorVal(100.0f, bottomStage)},
@@ -106,7 +109,7 @@ intakeSetting Stop(
 intakeSetting IntakeBottom(
     {
         {motorVal(100.0f, bottomStage)},
-        {motorVal(-100.0f, topStage)},
+        {motorVal(-0.0f, topStage)},
     },
     {
         {pneumaticVal(false, hood)},
@@ -118,12 +121,13 @@ intakeSetting IntakeBottom(
 
 intakeSetting OuttakeBottom(
     {
-        {motorVal(-55.0f, bottomStage)},
+        {motorVal(-60.0f, bottomStage)},
         {motorVal(-100.0f, topStage)},
     },
     {
         {pneumaticVal(false, hood)},
-        {pneumaticVal(true, lift)}
+        {pneumaticVal(true, lift)},
+        {pneumaticVal(true, midGoalDescore)}
     },
     nullptr
 );
@@ -131,7 +135,7 @@ intakeSetting OuttakeBottom(
 intakeSetting MidscoringMedium(
     {
         {motorVal(100.0f, bottomStage)},
-        {motorVal(35.0f, topStage)},
+        {motorVal(40.0f, topStage)},
     },
     {
         {pneumaticVal(false, lift)}
@@ -179,7 +183,7 @@ pistonToggle TongueToggle = pistonToggle(&tongue, &Controller.ButtonB);
 Wings WingToggle = Wings(&wing, &Controller.ButtonDown, &frontWing, &Controller.ButtonY);
 // pistonToggle backWingToggle = pistonToggle(&backWing, &Controller.ButtonDown);
 // pistonToggle frontWingToggle = pistonToggle(&frontWing, &Controller.ButtonY);
-pistonToggle midGoalDescoreToggle = pistonToggle(&midGoalDescore, &Controller.ButtonRight, true);
+pistonToggle midGoalDescoreToggle = pistonToggle(&midGoalDescore, &Controller.ButtonRight, false);
 
 /*---------------------------------*/
 /*            Odom Pods            */
@@ -207,21 +211,23 @@ lidar rightL = lidar(&rightDistance, 1.25f, -4.0f, 270.0f);
 /*         Auton Selector          */
 /*---------------------------------*/
 char* autonLabels[] = {
-    (char *)"Right Side 4 Push",
+    (char *)"Right Side 4+3",
     (char *)"Left Side 4+3",
-    (char *)"4 goal Solo",
-    (char *)"Skills",
-    (char *)"Right Side Rush",
-    (char *)"Left Side Rush",
+    (char *)"Right Side 7+0",
+    (char *)"Left Side 7+0",
+    (char *)"Right Side 4+0",
+    (char *)"Left Side 4+0",
+    (char *)"Solo AWP",
 };
 
 void (*autonFunctions[])(bool) = {
+    &rightSideQuals,
+    &leftSideQuals,
+    &rightSide70,
+    &leftSide70,
     &rightSide4Push,
-    &leftSide63,
-    &fourGoalSolo,
-    &rightSide4Push,
-    &rightSide4Push,
-    &leftSide4Push
+    &leftSide4Push,
+    &fourGoalSolo
 };
 
 autonSelector AutonSelector = autonSelector(&Brain, autonLabels, autonFunctions, 8);

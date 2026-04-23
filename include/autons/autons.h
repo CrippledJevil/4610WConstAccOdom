@@ -22,3 +22,8 @@ extern void fastLeftSide43(bool teamColor);
 extern void counterSolo15(bool teamColor);
 extern void fourGoalSolo(bool teamColor);
 extern void counterLeftSide(bool teamColor);
+extern void leftSide70(bool teamColor);
+extern void rightSideQuals(bool teamColor);
+extern void leftSideQuals(bool teamColor);
+extern void rightSide70(bool teamColor);
+extern void newSkills(bool teamColor);

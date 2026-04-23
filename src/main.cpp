@@ -21,8 +21,7 @@ void pre_auton(void) {
   int initTime = 0;
   int calibTime = 0;
   hood.set(false);
-  wing.set(false);
-  midGoalDescore.set(true);
+  frontWing.set(true);
   Controller.Screen.setCursor(1,1);
   Controller.Screen.print("Calibrating IMU");
   // bool calibrateGood = false;
@@ -52,11 +51,18 @@ void pre_auton(void) {
   PIDs::initPure(pureBKP, pureBTK, pureMinLookahead, pureMaxLookahead, pureKLook, tStep, tMax);
   IntakeManager.startIntakeControl();
   IntakeManager.startUnjammer();
-  AutonSelector.runSelector();
+  // Load last auton as default before selection
+  int lastAuton = Brain.SDcard.loadfile("lastAuton.txt", (uint8_t *)&AutonSelector.autonChoice, sizeof(AutonSelector.autonChoice));
+  AutonSelector.autonChoice = (lastAuton == sizeof(AutonSelector.autonChoice)) ? AutonSelector.autonChoice : 0;
+  // Load last team color
+  int lastColor = Brain.SDcard.loadfile("teamColor.txt", (uint8_t *)&AutonSelector.teamColor, sizeof(AutonSelector.teamColor));
+  if (lastColor != sizeof(AutonSelector.teamColor)) AutonSelector.teamColor = true; // default to red
+  vex::thread selectorThread = vex::thread([]{ AutonSelector.runSelector(); });
 }
 
 void autonomous(void) {
-  fourGoalSolo(true);
+  AutonSelector.stopSelector();
+  AutonSelector.runAuton();
 }
 
 void usercontrol(void) {

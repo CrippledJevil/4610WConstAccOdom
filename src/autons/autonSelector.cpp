@@ -55,7 +55,6 @@ void autonSelector::runSelector() {
     selecting = true;
     Brain->Screen.setFont(vex::fontType::mono20);
     drawButtons(autonChoice);
-    autonChoice = 0;
     int x;
     int y;
     float bx;
@@ -86,4 +85,7 @@ void autonSelector::runSelector() {
         }
         vex::this_thread::sleep_for(20);
     }
+    // Save after selection is complete
+    Brain->SDcard.savefile("lastAuton.txt", (uint8_t *)&autonChoice, sizeof(autonChoice));
+    Brain->SDcard.savefile("teamColor.txt", (uint8_t *)&teamColor, sizeof(teamColor));
 }
