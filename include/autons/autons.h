@@ -27,3 +27,4 @@ extern void rightSideQuals(bool teamColor);
 extern void leftSideQuals(bool teamColor);
 extern void rightSide70(bool teamColor);
 extern void newSkills(bool teamColor);
+extern void leftSideQualsPush(bool teamColor);

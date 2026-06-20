@@ -135,7 +135,7 @@ intakeSetting OuttakeBottom(
 intakeSetting MidscoringMedium(
     {
         {motorVal(100.0f, bottomStage)},
-        {motorVal(40.0f, topStage)},
+        {motorVal(32.0f, topStage)},
     },
     {
         {pneumaticVal(false, lift)}
@@ -226,7 +226,7 @@ void (*autonFunctions[])(bool) = {
     &rightSide70,
     &leftSide70,
     &rightSide4Push,
-    &leftSide4Push,
+    &leftSideQualsPush,
     &fourGoalSolo
 };
 
